@@ -107,6 +107,10 @@ CATCOMP_NUMBERS	= 1
 		XREF	Opt720K
 		XREF	OptDebug
 		XREF	OptDepthSwitch
+		XREF	OptRMBDouble
+		XREF	RMBDouble
+		XREF	OptRMBControl
+		XREF	RMBControl
 		XREF	NoCopyBack
 		XREF	Remap8K
 		XREF	EnforcerCompat
@@ -1297,8 +1301,8 @@ DetachPage	movem.l	d0-d3/a0-a2/a5-a6,-(sp)
 **
 GD_CPUInfo	EQU	900
 GD_CPUOpt0	EQU	901
-CPU_CNT		EQU	9
-NUMCPUOPTS	EQU	8
+CPU_CNT		EQU	11
+NUMCPUOPTS	EQU	10
 
 OpenCPUWnd	lea	PageCPU,a0
 		jsr	AttachPage
@@ -1964,7 +1968,7 @@ PageCPU		dc.l	CPUNGads,CPUGTypes,CPUGTags,CPUGadgets,CPUGList,CPUWnd,CPUWidth,CP
 		dc.l	0
 
 CPUWidth	dc.w	440
-CPUHeight	dc.w	142
+CPUHeight	dc.w	170
 
 CPUNGads	dc.w	120,4,300,12
 		dc.l	CPUInfoLabel,0
@@ -1984,6 +1988,8 @@ CPUBOX		MACRO	;y, text, n
 		CPUBOX	98,CPUOpt6Txt,5
 		CPUBOX	112,CPUOpt7Txt,6
 		CPUBOX	126,CPUOpt8Txt,7
+		CPUBOX	140,CPUOpt9Txt,8
+		CPUBOX	154,CPUOpt10Txt,9
 
 CPUGTypes	dc.w	TEXT_KIND
 		dcb.w	NUMCPUOPTS,CHECKBOX_KIND
@@ -2008,6 +2014,10 @@ CPUOptTab	dc.l	OptNoCopyBack,NoCopyBack
 		dc.w	0,0
 		dc.l	OptDepthSwitch,DepthSwitch
 		dc.w	0,0
+		dc.l	OptRMBDouble,RMBDouble
+		dc.w	0,0
+		dc.l	OptRMBControl,RMBControl
+		dc.w	0,0
 
 CPUInfoTags	dc.l	GTTX_Text,CPUInfoBuf,TAG_DONE
 CPUCheckTags	dc.l	GTCB_Checked,0,GA_Disabled,0,TAG_DONE
@@ -2022,6 +2032,8 @@ CPUOpt5Txt	dc.b	"No QuickDraw acceleration (NOQDACCEL)",0
 CPUOpt6Txt	dc.b	"720K floppy kludge (720KKLUDGE)",0
 CPUOpt7Txt	dc.b	"Debug mode (DEBUG)",0
 CPUOpt8Txt	dc.b	"Mac chooses the colour depth (DEPTHSWITCH)",0
+CPUOpt9Txt	dc.b	"Right mouse button double-clicks (RMBDOUBLE)",0
+CPUOpt10Txt	dc.b	"Right mouse button is Control (RMBCONTROL)",0
 CPU68000Txt	dc.b	"68000",0
 CPU68010Txt	dc.b	"68010",0
 CPU68020Txt	dc.b	"68020",0

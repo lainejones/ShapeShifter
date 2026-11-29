@@ -226,7 +226,10 @@ OSDidIt		move.l	d7,d0			;Zeiger auf Request speichern
 2$
 		move.b	([scBuffer,a5]),d1	;Gelungen, Geräteklasse lesen
 		and.b	#$1f,d1
-		move.l	d7,d0
+		cmp.b	#7,d1			;Optical memory (magneto-optical drives):
+		bne	4$			; booted and read like a hard disk
+		moveq	#0,d1
+4$		move.l	d7,d0
 		lsl.l	#3,d0
 		add.l	d6,d0
 		move.b	d1,(scDeviceClass,a5,d0.l)

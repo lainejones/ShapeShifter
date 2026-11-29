@@ -1,15 +1,15 @@
-# ShapeShifter 3.20
+# ShapeShifter 3.21
 
 ShapeShifter is Christian Bauer's Macintosh II emulator for the Amiga. It runs
 System 7 to Mac OS 8.1 as an ordinary AmigaOS task, with Mac code executing
 directly on the Amiga's 68020-68060.
 
 This repository starts from the ShapeShifter 3.11 source that Christian Bauer
-released under the ISC licence, and adds fixes and features. Version 3.20 is
+released under the ISC licence, and adds fixes and features. Version 3.21 is
 continued by Laine Jones. It is **not** Christian Bauer's release; please do not
 send him bug reports for it, report them here.
 
-**Status: 3.20, released 23 November 2026.** It has run on three real Amigas and in WinUAE. See
+**Status: 3.21, released 29 November 2026.** It has run on three real Amigas and in WinUAE. See
 [Tested](#tested) and [Known issues](#known-issues) before trusting it with anything you care about.
 
 ## What is new since 3.11
@@ -62,6 +62,27 @@ send him bug reports for it, report them here.
   start or reset skips it.
 - The Mac disk tools from the MacBrowse project: `MacBrowse`, `MacMount` and
   `L:MacHFS-Handler` read and write Mac disk images from the Amiga side.
+
+## New in 3.21
+
+- New option **Right mouse button double-clicks** (CPU page, tool type and
+  argument `RMBDOUBLE`): one right click is a double-click of the Mac's
+  single button. Without it the right button is the Option key, as before.
+  Tested in WinUAE and on an Amiga 4000 (68060, Mac OS 8.1): a right click
+  on a disk icon opens its window.
+- New option **Right mouse button is Control** (`RMBCONTROL`): the right
+  button is the Control key, so holding it and clicking opens the
+  contextual menu of Mac OS 8. Tested in WinUAE and on the Amiga 4000.
+- SCSI devices that report themselves as optical memory (type 7:
+  magneto-optical drives) are treated like hard disks, so the Mac can
+  start from them. 3.11 needed a patch of the program for this. Not tested
+  with a real optical drive.
+- Tested in WinUAE and on the Amiga 4000 (with PrismNet as the Amiga's
+  TCP/IP software): `shifter-slirp.device` from the ShapeShifter 3.12
+  archive on Aminet (a SANA-II driver that reaches the network through the
+  Amiga's TCP/IP software, no addresses to set) works as the network
+  driver of 3.20: Mac OS 8.1 got its address by DHCP and its browser loaded
+  a web page.
 
 ## New in 3.20 (since beta 7)
 
@@ -174,7 +195,7 @@ ShapeShifter drawer.
 
 ## Using it
 
-Unpack `ShapeShifter-3.20.lha` on the Amiga and double-click
+Unpack `ShapeShifter-3.21.lha` on the Amiga and double-click
 `Install_ShapeShifter`. The manual is `ShapeShifter.guide` (English) and
 `ShapeShifter_DE.guide` (German); start with **Quick start**. You need a Macintosh
 ROM file from a Mac you own and a Macintosh system to install; neither is part
@@ -188,7 +209,7 @@ The sources are 68k assembler in Latin-1. They build under Linux or WSL with
 
 ```
 ./build.sh          # out/ShapeShifter, out/ReserveLow, out/Catalogs
-python3 mkdist.py   # dist/ShapeShifter-3.20.lha
+python3 mkdist.py   # dist/ShapeShifter-3.21.lha
 ```
 
 `mkdist.py` takes the Mac disk tools from a checkout of
@@ -211,6 +232,23 @@ the built-in HFS formatter (`src/MacEmulHFS.asm`).
 | WinUAE A4000 68060, Kickstart 3.2.3 | Mac OS 8.0 and 8.1 |
 | WinUAE A1200 68040 with MMU and FPU, Kickstart 3.1 | Mac OS 8.1 |
 | WinUAE A1200 68020 (no FPU, no MMU), Kickstart 3.1 | System 7.5 |
+| WinUAE A4000 68060, Kickstart 3.2.3, RTG card with PrismRTG and with Picasso96 3.6.2 | Mac OS 8.1 through the external video drivers MuEVD 47.2 and CardTrickEVD 1.2 |
+
+**External video drivers.** MuEVD 47.2 and CardTrickEVD 1.2 (with its patch
+for 3.11) run Mac OS 8.1 on a 256-colour screen of the graphics card, under
+PrismRTG and under Picasso96 3.6.2. CardTrickEVD was tested both with a
+direct display and with MMU refresh. Two things to know:
+- CardTrickEVD's blitter acceleration stays off with 3.20: its patch looks
+  for ShapeShifter 3.11. The display works, without acceleration.
+- Under Picasso96 3.6.2, CardTrickEVD's direct display needs the option
+  `NOREMAP` in `ENVARC:CardTrickEVD.config`; without it CardTrickEVD stops
+  with "Could not remap direct display". ShapeShifter 3.11 does the same.
+
+On an AGA screen (640x480, 256 colours, same emulated 68060) Mac OS 8.1 also
+runs through MuEVD 47.2, the Savage040-060 2.41 demo drivers, AGABoost 0.94
+and AmigaAGA-EVD 1.2. TurboEVD 2.0 does not start there: it reports "MMU
+tables incompatible" with mmu.library 47, under ShapeShifter 3.11 as well.
+None of these runs measured speed.
 
 ## Known issues
 
@@ -272,7 +310,7 @@ the built-in HFS formatter (`src/MacEmulHFS.asm`).
   on the Mac.
 - The extras of the 3.11 archive (PrepareEmul, SaveROM, KickShifter,
   Mac-Handler, the external video drivers) are not in this archive; those of
-  3.11 still work. An Amiga whose only fast memory is on Zorro cards still
+  3.11 still work (see [Tested](#tested) for the video drivers tried). An Amiga whose only fast memory is on Zorro cards still
   needs PrepareEmul from there, because ReserveLow cannot work on it.
 
 ## Licence

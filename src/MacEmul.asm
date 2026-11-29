@@ -119,6 +119,10 @@ CATCOMP_NUMBERS	= 1
 		XDEF	Opt720K
 		XDEF	OptDebug
 		XDEF	OptDepthSwitch
+		XDEF	OptRMBDouble
+		XDEF	RMBDouble
+		XDEF	OptRMBControl
+		XDEF	RMBControl
 		XDEF	SharedDrawer
 		XDEF	OptAdvanced
 		XDEF	DepthSwitch
@@ -627,6 +631,22 @@ FromWB		move.l	_IconBase,a6
 		move.l	#-1,DepthSwitch
 
 11$		move.l	a2,a0
+		move.l	do_ToolTypes(a0),a0
+		lea	RMBDblToolType,a1
+		JSRLIB	FindToolType
+		tst.l	d0
+		beq	13$
+		move.l	#-1,RMBDouble
+
+13$		move.l	a2,a0
+		move.l	do_ToolTypes(a0),a0
+		lea	RMBCtlToolType,a1
+		JSRLIB	FindToolType
+		tst.l	d0
+		beq	14$
+		move.l	#-1,RMBControl
+
+14$		move.l	a2,a0
 		JSRLIB	FreeDiskObject
 
 ; Und erstes Icon als Prefs laden
@@ -2955,6 +2975,12 @@ VBLServer	tst.b	ROMProtected
 ; Flag setzen: Thread Manager pre-emptive scheduling in ExitIntr() durchführen
 		st.b	ThreadPreEmptive
 
+; RMBDOUBLE: the next step of a double-click the right mouse button asked for
+		tst.b	RMBStep
+		beq	VBLNoRMB
+		bsr	RMBNext
+VBLNoRMB
+
 ; Maus abfragen, wenn Emulator-Fenster und Mac-Mauszeiger aktiv sind
 ; und die direkte Mausabfrage gewählt ist
 		JSRSELF IsEmulActive
@@ -2994,6 +3020,29 @@ VBLBoxCursor	move.l	AmigaMouseXY,d0
 		clr.b	$8ce		;CrsrNew
 		clr.b	$8d2		;CrsrObscure
 		rts
+
+**
+** RMBDOUBLE: a double-click, one button change every three VBlanks (the Mac
+** ignores changes that follow each other at once)
+**
+
+RMBNext		subq.b	#1,RMBStep
+		move.b	RMBStep,d1
+		cmp.b	#11,d1
+		beq	1$
+		cmp.b	#5,d1
+		beq	1$
+		cmp.b	#8,d1
+		beq	2$
+		cmp.b	#2,d1
+		beq	2$
+		rts
+1$		st.b	MouseIsDown
+		move.w	#$0080,d0
+		bra	DoMacMouse
+2$		clr.b	MouseIsDown
+		move.w	#$8080,d0
+		bra	DoMacMouse
 
 **
 ** Direkte Mausabfrage
@@ -3265,11 +3314,25 @@ MBSelectUp	clr.b	MouseIsDown
 		bra	DoMacMouse
 
 ; Rechte Taste gedrückt -> Option down
-MBMenuDown	move.b	#$3a,d0
+MBMenuDown	tst.l	RMBDouble	;RMBDOUBLE: a double-click of the Mac's one button instead
+		beq	1$
+		tst.b	RMBStep		;(the VBlank sends press, release, press, release: RMBNext)
+		bne	DoMouseDone
+		move.b	#12,RMBStep
+		rts
+1$		move.b	#$3a,d0		;Option down
+		tst.l	RMBControl	;RMBCONTROL: the Control key (contextual menus in Mac OS 8)
+		beq	DoMacKeycode
+		move.b	#$36,d0
 		bra	DoMacKeycode
 
 ; Rechte Taste losgelassen -> Option up
-MBMenuUp	move.b	#$ba,d0
+MBMenuUp	tst.l	RMBDouble
+		bne	DoMouseDone
+		move.b	#$ba,d0
+		tst.l	RMBControl
+		beq	DoMacKeycode
+		move.b	#$b6,d0
 		bra	DoMacKeycode
 
 ; Mittlere Taste gedrückt -> Shift down
@@ -3388,7 +3451,7 @@ ROMName		dc.b	"PROGDIR:ShapeShifter ROM",0
 PRamName	dc.b	"PROGDIR:ShapeShifter PRAM",0
 PrefsDefName	dc.b	"PROGDIR:ShapeShifter Prefs",0
 
-Template	dc.b	"FILE=PREFSFILE,QUICK=QUICKSTART/S,ENFORCER/S,DEBUG/S,NOCOPYBACK/S,720KKLUDGE/S,REMAP8K/S,MACTCPEMUL/S,USKEYMAP/S,NOQDACCEL/S,DEPTHSWITCH/S",0
+Template	dc.b	"FILE=PREFSFILE,QUICK=QUICKSTART/S,ENFORCER/S,DEBUG/S,NOCOPYBACK/S,720KKLUDGE/S,REMAP8K/S,MACTCPEMUL/S,USKEYMAP/S,NOQDACCEL/S,DEPTHSWITCH/S,RMBDOUBLE/S,RMBCONTROL/S",0
 QuickToolType	dc.b	"QUICKSTART",0
 EnforcToolType	dc.b	"ENFORCER",0
 DebugToolType	dc.b	"DEBUG",0
@@ -3398,6 +3461,8 @@ Remap8KToolType	dc.b	"REMAP8K",0
 USKeyMapToolType dc.b	"USKEYMAP",0
 NoQDAccelToolType dc.b	"NOQDACCEL",0
 DepthSwToolType	dc.b	"DEPTHSWITCH",0
+RMBDblToolType	dc.b	"RMBDOUBLE",0
+RMBCtlToolType	dc.b	"RMBCONTROL",0
 
 VBLName		dc.b	"ShapeShifter VBlank Int",0
 WinIntName	dc.b	"ShapeShifter Window Int",0
@@ -3521,6 +3586,7 @@ TickCount	dc.b	0	;Zähler für Ticks in einer Sekunde
 
 DontSwitchEmul	dc.b	0	;#0: Haupttask im Supervisormodus nicht switchen
 InputActive	dc.b	0	;#0: Macintosh erhält Input-Events (Tastatur, Maus)
+RMBStep		dc.b	0	;RMBDOUBLE: steps left of the double-click (RMBNext)
 MouseIsDown	dc.b	0	;Für nicht-direkte Mausabfrage: Zustand der Maustaste
 EmergShutDown	dc.b	0	;#0: Bei der nächsten Gelegenheit zu PowerOff springen
 ProgSwitch	dc.b	0	;#0: NMI auslösen
@@ -3544,6 +3610,8 @@ StartOptTab	dc.l	NoCopyBack,OptNoCopyBack
 		dc.l	Kludge720K,Opt720K
 		dc.l	DebugMode,OptDebug
 		dc.l	DepthSwitch,OptDepthSwitch
+		dc.l	RMBDouble,OptRMBDouble
+		dc.l	RMBControl,OptRMBControl
 		dc.l	0
 
 ; The 80-byte name fields of the settings (terminated after a load)
@@ -3732,6 +3800,8 @@ MacTCPEmul	ds.l	1	;(Argument MACTCPEMUL: wird noch angenommen, hat keine Wirkung
 USKeyMap	ds.l	1
 NoQDAccel	ds.l	1
 DepthSwitch	ds.l	1	;#0: Farbtiefe auf dem Mac waehlbar (DEPTHSWITCH)
+RMBDouble	ds.l	1	;#0: right mouse button = left double-click (RMBDOUBLE)
+RMBControl	ds.l	1	;#0: right mouse button = Control key (RMBCONTROL); RMBDOUBLE goes first
 
 ROMBase		ds.l	1	;ROM-Start
 ROMSize		ds.l	1	;ROM-Größe
@@ -3912,6 +3982,8 @@ AFDFileName4	ds.b	80	;Name der vierten FileDisk
 OptDepthSwitch	ds.w	1	;#0: DEPTHSWITCH
 OptAdvanced	ds.w	1	;#0: settings window shows every page (else the four everyday ones)
 SharedDrawer	ds.b	80	;Synced drawer: an AmigaDOS drawer the Mac gets as a disk (MacEmulShare.asm)
+OptRMBDouble	ds.w	1	;#0: RMBDOUBLE
+OptRMBControl	ds.w	1	;#0: RMBCONTROL
 EmulPrefsEnd
 
 		END

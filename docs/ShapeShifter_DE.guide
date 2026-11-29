@@ -1,12 +1,12 @@
 @DATABASE "ShapeShifter"
 @AUTHOR "Christian Bauer"
 @(C) "1994-2001 Christian Bauer"
-@$VER: ShapeShifter_DE.guide 3.20 (11.11.26)
+@$VER: ShapeShifter_DE.guide 3.21 (29.11.26)
 
 @NODE MAIN "ShapeShifter Bedienungsanleitung"
 
                              @{b}The ShapeShifter@{ub}
-                               Version 3.20
+                               Version 3.21
                   (gebaut aus dem veröffentlichten 3.11-Quelltext)
                               @{" Was ist neu? " LINK WhatsNew}
 
@@ -1018,6 +1018,12 @@ NOQDACCEL - Falls die QuickDraw-Beschleunigung zu Grafikfehlern führt,
 
 DEPTHSWITCH - der Mac kann die Farbtiefe selbst wechseln, in "Monitore"
   (siehe @{"Farbtiefe auf dem Mac wechseln" LINK GraDepthSwitch})
+
+RMBDOUBLE - die rechte Maustaste macht auf dem Mac einen Doppelklick.
+  Ohne die Option ist die rechte Taste die Wahltaste des Mac
+
+RMBCONTROL - die rechte Maustaste ist die Control-Taste des Mac: gedrückt
+  halten und links klicken öffnet ein Kontextmenü (Mac OS 8)
 
 Alle diese Optionen außer FILE und QUICKSTART lassen sich auch auf der
 Seite @{"CPU" LINK RefCPU} des Einstellungsfensters setzen, die sie mit den
@@ -3626,6 +3632,16 @@ ihn aus.
 dem Mac wechseln, in "Monitore". Der Bildschirm wird dann immer kopiert
 (siehe @{"Farbtiefe auf dem Mac wechseln" LINK GraDepthSwitch}).
 
+@{b}Rechte Maustaste macht Doppelklick (RMBDOUBLE):@{ub} ein Klick mit der
+rechten Maustaste ist ein Doppelklick mit der einen Taste des Mac und
+öffnet, was unter dem Zeiger liegt. Ohne diese Option ist die rechte
+Taste die Wahltaste des Mac. Die mittlere Taste bleibt Shift.
+
+@{b}Rechte Maustaste ist Control (RMBCONTROL):@{ub} die rechte Maustaste ist
+die Control-Taste des Mac statt der Wahltaste. In Mac OS 8 öffnet sie,
+gedrückt gehalten, beim Klick mit der linken Taste das Kontextmenü. Ist
+auch die Doppelklick-Option an, gilt diese.
+
 @ENDNODE
 
 
@@ -4087,6 +4103,13 @@ V3.11	25.Jan.2001
   - Bug beim Dateikopieren unter MacOS 8 Finder gefixt
   - 68060-Super-Bypass-Mode wegen eines CPU-Fehlers, der unter MacOS 8
     zu Tage tritt, abgeschaltet
+
+V3.21	29.Nov.2026
+  - Neue Option "Rechte Maustaste macht Doppelklick" (RMBDOUBLE)
+  - Neue Option "Rechte Maustaste ist Control" (RMBCONTROL), für die
+    Kontextmenüs von Mac OS 8
+  - SCSI-Geräte vom Typ 7 (magneto-optische Laufwerke) werden wie
+    Festplatten behandelt
 
 V3.20	23.Nov.2026
   - Deutscher Katalog: der Text zur leeren Mac-Disk beim ersten Start

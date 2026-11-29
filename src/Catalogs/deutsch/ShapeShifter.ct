@@ -11,7 +11,7 @@ MSG_ABOUT_REQ
 ShapeShifter V%d.%d\n\
 ©1993-2001 by\n\
 Christian Bauer\n\n\
-Version 3.20 wird von\n\
+Version 3.21 wird von\n\
 Laine Jones\n\
 aus dem veröffentlichten Quelltext von 3.11 weitergeführt.\n\n\
 Freely distributable.
@@ -1097,4 +1097,20 @@ Die Sync-Schublade konnte nicht für den Mac vorbereitet werden\n(MacBrowse melde
 ;
 MSG_SHARE_OUTFAIL_TXT
 Was sich auf dem Mac geändert hat, konnte nicht in die\nSync-Schublade zurückgebracht werden (MacBrowse meldete %ld).\nEs geht nichts verloren: Beim nächsten Start des Mac wird es\nnoch einmal versucht.
+;
+MSG_CPUOPT9_GAD
+Rechte Maustaste macht Doppelklick (RMBDOUBLE)
+; Right mouse button double-clicks (RMBDOUBLE)
+;
+MSG_HELP_RMBDBL
+Rechte Maustaste: Doppelklick auf dem Mac (sonst die Wahltaste)
+; Right mouse button: a double-click on the Mac (otherwise the Option key)
+;
+MSG_CPUOPT10_GAD
+Rechte Maustaste ist Control (RMBCONTROL)
+; Right mouse button is Control (RMBCONTROL)
+;
+MSG_HELP_RMBCTL
+Rechte Maustaste: die Control-Taste, für Kontextmenüs (Mac OS 8)
+; Right mouse button: the Control key, for contextual menus (Mac OS 8)
 ;

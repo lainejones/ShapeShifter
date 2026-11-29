@@ -9,7 +9,7 @@ MSG_ABOUT_REQ (//)
 ShapeShifter V%d.%d\n\
 ©1993-2001 by\n\
 Christian Bauer\n\n\
-Version 3.20 is continued by\n\
+Version 3.21 is continued by\n\
 Laine Jones\n\
 from the released 3.11 source.\n\n\
 Freely distributable.
@@ -958,4 +958,16 @@ The synced drawer could not be made ready for the Mac\n(MacBrowse returned %ld).
 ;
 MSG_SHARE_OUTFAIL_TXT (//)
 What changed on the Mac could not be brought back to the\nsynced drawer (MacBrowse returned %ld). Nothing is lost: it is\ntried again the next time the Mac starts.
+;
+MSG_CPUOPT9_GAD (//)
+Right mouse button double-clicks (RMBDOUBLE)
+;
+MSG_HELP_RMBDBL (//)
+Right mouse button: a double-click on the Mac (otherwise the Option key)
+;
+MSG_CPUOPT10_GAD (//)
+Right mouse button is Control (RMBCONTROL)
+;
+MSG_HELP_RMBCTL (//)
+Right mouse button: the Control key, for contextual menus (Mac OS 8)
 ;

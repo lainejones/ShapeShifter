@@ -1,12 +1,12 @@
 @DATABASE "ShapeShifter"
 @AUTHOR "Christian Bauer"
 @(C) "1994-1999 Christian Bauer"
-@$VER: ShapeShifter.guide 3.20 (11.11.26)
+@$VER: ShapeShifter.guide 3.21 (29.11.26)
 
 @NODE MAIN "ShapeShifter Manual"
 
                              @{b}The ShapeShifter@{ub}
-                               Version 3.20
+                               Version 3.21
                                @{" What's new? " LINK WhatsNew}
                   (built from the released 3.11 source)
 
@@ -950,6 +950,12 @@ NOQDACCEL - If the QuickDraw acceleration produces faulty graphics, it
 
 DEPTHSWITCH - the Mac can change the colour depth itself, in "Monitors"
   (see @{"Changing the colour depth on the Mac" LINK GraDepthSwitch})
+
+RMBDOUBLE - the right mouse button makes a double-click on the Mac.
+  Without it the right button is the Mac's Option key
+
+RMBCONTROL - the right mouse button is the Mac's Control key: hold it and
+  click with the left button for a contextual menu (Mac OS 8)
 
 All of these except FILE and QUICKSTART can also be set on the @{"CPU" LINK RefCPU} tab
 of the settings window, which saves them with the settings.
@@ -3375,6 +3381,16 @@ and later without the "720K Disk Formatter" extension.
 changed on the Mac, in "Monitors". The screen is then always copied (see
 @{"Changing the colour depth on the Mac" LINK GraDepthSwitch}).
 
+@{b}Right mouse button double-clicks (RMBDOUBLE):@{ub} one click of the right
+mouse button is a double-click of the Mac's single button, to open what is
+under the pointer. Without this option the right button is the Mac's
+Option key. The middle button stays Shift.
+
+@{b}Right mouse button is Control (RMBCONTROL):@{ub} the right mouse button is
+the Mac's Control key instead of Option. In Mac OS 8, holding it while
+clicking with the left button opens the contextual menu. If the
+double-click option is on as well, that one counts.
+
 @ENDNODE
 
 
@@ -3818,6 +3834,13 @@ V3.11	25.Jan.2001
   - Fixed MacOS 8 Finder file copy bug
   - Disabled 68060 Super Bypass mode because of a CPU bug that is
     triggered by MacOS 8
+
+V3.21	29.Nov.2026
+  - New option "Right mouse button double-clicks" (RMBDOUBLE)
+  - New option "Right mouse button is Control" (RMBCONTROL), for the
+    contextual menus of Mac OS 8
+  - SCSI devices of type 7 (magneto-optical drives) are treated like
+    hard disks
 
 V3.20	23.Nov.2026
   - German catalog: the first-start text about the empty Mac disk says
