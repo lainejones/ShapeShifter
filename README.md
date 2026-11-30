@@ -84,9 +84,13 @@ send him bug reports for it, report them here.
 - Tested in WinUAE (A4000 68060, Picasso96 with the 3.6.2 libraries on
   uaegfx, 800x600 Workbench in 16 and in 24 bit): the window in 256,
   thousands and millions of colours, with and without MMU refresh, Shut
-  Down by mouse.
-- Not tested: CyberGraphX, the window on a 68030, speed, a person at the
-  mouse (pointer and clicks were scripted).
+  Down by mouse. The same on an emulated 68030 with MMU (16 bit
+  Workbench): the window in 256 and in millions of colours with MMU
+  refresh, Shut Down.
+- The installer of 3.22 was run over an existing installation in WinUAE:
+  settings, ROM and Mac disks were kept.
+- Not tested: CyberGraphX, the window on a real 68030, speed, a person at
+  the mouse (pointer and clicks were scripted).
 
 ## New in 3.21
 
