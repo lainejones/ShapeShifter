@@ -1,12 +1,12 @@
 @DATABASE "ShapeShifter"
 @AUTHOR "Christian Bauer"
 @(C) "1994-1999 Christian Bauer"
-@$VER: ShapeShifter.guide 3.21 (29.11.26)
+@$VER: ShapeShifter.guide 3.22 (29.11.26)
 
 @NODE MAIN "ShapeShifter Manual"
 
                              @{b}The ShapeShifter@{ub}
-                               Version 3.21
+                               Version 3.22
                                @{" What's new? " LINK WhatsNew}
                   (built from the released 3.11 source)
 
@@ -1248,22 +1248,41 @@ Note that the Retina blitter is only used under CyberGraphX/Picasso96.
 
 You can make ShapeShifter display the Macintosh desktop in a window on
 the Workbench. Then the Amiga mouse pointer will be used to control the
-gagdets and menus of the Macintosh. If your Workbench screen is a Picasso96
-screen on a PIP (Picture In Picture) capable graphics card (such as the
-Picasso IV), ShapeShifter will try to use the PIP (15 bit color depth)
-for display. Otherwise, the display is monochrome. Please proceed as
-follows to set up ShapeShifter for the display in a window:
+gagdets and menus of the Macintosh.
+
+How many colors the window has depends on the Workbench screen and on the
+color depth you select:
+
+ · On a Workbench with thousands or millions of colors on a graphics card
+   (CyberGraphX, Picasso96 or PrismRTG), the window shows the Macintosh
+   with the selected 256, thousands or millions of colors. With
+   "MMU refresh" switched on, only the lines the Macintosh has changed are
+   drawn again, which is faster.
+
+ · If your Workbench screen is a Picasso96 screen on a PIP (Picture In
+   Picture) capable graphics card (such as the Picasso IV) and the first
+   case does not apply, ShapeShifter will try to use the PIP (15 bit
+   color depth) for display.
+
+ · Otherwise, and whenever you select fewer than 256 colors, the display
+   is monochrome.
+
+Please proceed as follows to set up ShapeShifter for the display in a
+window:
 
 1. Open the window "Graphics Settings" if you haven't done already.
 
 2. Set the @{b}screen type@{ub} to @{b}"Amiga window"@{ub}.
 
 3. Enter the desired window size in the @{b}"Size"@{ub} gadgets. This will also
-   be the size of the Macintosh desktop.
+   be the size of the Macintosh desktop. It should fit on the Workbench
+   screen.
 
-4. Select "1" or "2" as the @{b}"Refresh rate"@{ub}.
+4. Select the @{b}color depth@{ub} (see above).
 
-5. In the @{"main window" LINK RefMain}, click on @{b}"Save"@{ub} to make your settings permanent.
+5. Select "1" or "2" as the @{b}"Refresh rate"@{ub}.
+
+6. In the @{"main window" LINK RefMain}, click on @{b}"Save"@{ub} to make your settings permanent.
 
 @ENDNODE
 
@@ -1411,7 +1430,7 @@ combinations a refresh is necessary:
 Screen type		1 bit	2 bit	4 bit	8 bit	15 bit	24 bit
 ----------------------------------------------------------------------
 Amiga Bitplanes		no	yes	yes	yes	-	-
-Amiga window		yes	-	-	-	-	-
+Amiga window		yes	-	-	yes	yes	yes
 CyberGfx/P96		-	-	-	no	(yes)	(yes)
 EGS			-	-	-	no	yes	yes
 External			 --- depends on the driver ---
@@ -3043,8 +3062,10 @@ require a @{"refresh" LINK GraBasics} at 15 and 24 bit.
 System) by Viona Development, you must use this setting. Only color depths
 of 8, 15 and 24 bit are possible, while 15 and 24 bit require a @{"refresh" LINK GraBasics}.
 
-"Amiga window" displays the Macintosh desktop in 2 colors in a window
-on the Workbench. The Amiga mouse pointer will be used to control symbols
+"Amiga window" displays the Macintosh desktop in a window on the
+Workbench: in 256, thousands or millions of colors on a Workbench with
+thousands or millions of colors on a graphics card, in 2 colors otherwise
+(see @{"Display in a window" LINK GraWindow}). The Amiga mouse pointer will be used to control symbols
 and menus of the Macintosh. This type cannot be used with two monitors.
 
 "External" uses the external video driver specified under "External driver".
@@ -3834,6 +3855,13 @@ V3.11	25.Jan.2001
   - Fixed MacOS 8 Finder file copy bug
   - Disabled 68060 Super Bypass mode because of a CPU bug that is
     triggered by MacOS 8
+
+V3.22	29.Nov.2026
+  - "Amiga window" in 256, thousands or millions of colors on Workbench
+    screens with thousands or millions of colors on a graphics card
+  - Fixed: with the Amiga mouse pointer the Macintosh pointer stayed in
+    the top left corner under Mac OS 8.1
+  - Fixed: the "Amiga window" stayed empty under PrismRTG
 
 V3.21	29.Nov.2026
   - New option "Right mouse button double-clicks" (RMBDOUBLE)

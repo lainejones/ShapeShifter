@@ -2073,6 +2073,22 @@ DoOpenWindow	cmp.w	#VTYPE_AMIGA,vVideoType(a5)
 ; Prozeduren setzen
 DoOpenMacBox	move.l	#WinPtrVisProc,vPtrVisProc(a5)
 		move.l	#WinPtrInvProc,vPtrInvProc(a5)
+		clr.b	BoxIsPIP
+		clr.b	BoxColour
+		clr.l	BoxConvBuf
+
+; Geht das Fenster in Farbe (OpenMacBoxMono), dann nicht als PIP. Und unter
+; PrismRTG nie als PIP: dessen p96PIP_OpenTagList liefert ein Fenster, in dem
+; nichts erscheint (gesehen auf einem A4000 mit ZZ9000, 3.21).
+		bsr	BoxWantColour
+		tst.l	d0
+		bne	OpenMacBoxMono
+		bsr	OpenCyberGfx
+		beq	20$
+		move.l	d0,a6
+		bsr	IsPrism
+		bne	OpenMacBoxMono
+20$
 
 		clr.l	vScreen(a5)
 		clr.l	vViewPort(a5)
@@ -2098,6 +2114,7 @@ DoOpenMacBox	move.l	#WinPtrVisProc,vPtrVisProc(a5)
 		jsr	p96PIP_OpenTagList(a6)
 		move.l	d0,vWindow(a5)
 		beq	OpenMacBoxMono
+		st.b	BoxIsPIP
 
 ; Bitmap holen, Framebuffer und XMod ermitteln
 		move.w	#VMODE_15BIT,vVideoMode(a5)
@@ -2130,8 +2147,89 @@ DoOpenMacBox	move.l	#WinPtrVisProc,vPtrVisProc(a5)
 		moveq	#0,d0
 		rts
 
+; Farbe (seit 3.22): bei 8, 15 oder 24 Bit in den Einstellungen und einem
+; Hi-/Truecolor-Bildschirm einer Grafikkarte (cybergraphics.library)
+; zeichnet der Mac in einen Puffer, der Refresh-Task bringt ihn mit
+; WritePixelArray ins Fenster (WinColRefProc). Sonst wie
+; bisher schwarzweiss.
+OpenMacBoxMono	bsr	BoxWantColour
+		tst.l	d0
+		beq	OpenMacBoxBW
+
+		st.b	BoxColour
+		clr.l	vBitMap(a5)
+		move.l	vScreenX(a5),BoxWinWidth
+		move.l	vScreenY(a5),BoxWinHeight
+		move.l	_IntuitionBase,a6
+		sub.l	a0,a0
+		lea	BoxWinTags,a1
+		JSRLIB	OpenWindowTagList
+		move.l	d0,vWindow(a5)
+		beq	DOVNoMem
+
+		move.l	vScreenX(a5),d0		;Bytes pro Zeile im Puffer
+		move.w	vVideoMode(a5),d1
+		cmp.w	#VMODE_8BIT,d1
+		beq	1$
+		add.l	d0,d0
+		cmp.w	#VMODE_15BIT,d1
+		beq	1$
+		add.l	d0,d0
+1$		move.l	d0,vBytesPerRow(a5)
+		bsr	AllocRefMem		;Puffer (und Seitentabelle bei MMU-Refresh)
+		tst.l	d0
+		bne	DOVNoMem
+
+		cmp.w	#VMODE_24BIT,vVideoMode(a5)	;8 und 15 Bit: Puffer zum Umrechnen nach xRGB
+		beq	2$
+		move.l	vScreenX(a5),d0
+		mulu.l	vScreenY(a5),d0
+		lsl.l	#2,d0
+		move.l	d0,BoxConvSize
+		move.l	#MEMF_PUBLIC,d1
+		move.l	_ExecBase,a6
+		JSRLIB	AllocMem
+		move.l	d0,BoxConvBuf
+		beq	DOVNoMem
+2$		clr.b	BoxPass
+		bra	BoxWinPort
+
+; d0 != 0: das Fenster kann farbig werden (a5: VideoInfo, vVideoMode = Wunsch)
+BoxWantColour	movem.l	d2-d3/a2-a3/a6,-(sp)
+		moveq	#0,d3
+		cmp.w	#VMODE_8BIT,vVideoMode(a5)
+		blo	9$
+		bsr	OpenCyberGfx
+		beq	9$
+		move.l	_IntuitionBase,a6
+		sub.l	a0,a0
+		JSRLIB	LockPubScreen
+		tst.l	d0
+		beq	9$
+		move.l	d0,a2
+		move.l	_CyberGfxBase,a6
+		move.l	sc_RastPort+rp_BitMap(a2),a3
+		move.l	a3,a0
+		move.l	#CYBRMATTR_ISCYBERGFX,d0
+		jsr	GetCyberMapAttr(a6)
+		tst.l	d0
+		beq	1$
+		move.l	a3,a0
+		move.l	#CYBRMATTR_DEPTH,d0
+		jsr	GetCyberMapAttr(a6)
+		cmp.l	#15,d0
+		blo	1$
+		moveq	#1,d3
+1$		move.l	_IntuitionBase,a6
+		sub.l	a0,a0
+		move.l	a2,a1
+		JSRLIB	UnlockPubScreen
+9$		move.l	d3,d0
+		movem.l	(sp)+,d2-d3/a2-a3/a6
+		rts
+
 ; Monochromes Fenster öffnen
-OpenMacBoxMono	move.w	#VMODE_1BIT,vVideoMode(a5)
+OpenMacBoxBW	move.w	#VMODE_1BIT,vVideoMode(a5)
 		move.l	vScreenX(a5),BoxWinWidth
 		move.l	vScreenY(a5),BoxWinHeight
 		move.l	_IntuitionBase,a6
@@ -2228,7 +2326,7 @@ OpenMacBoxMono	move.w	#VMODE_1BIT,vVideoMode(a5)
 		JSRLIB	SetDrMd
 
 ; Window-MessagePort setzen und Messages anschalten
-		move.l	vWindow(a5),a0
+BoxWinPort	move.l	vWindow(a5),a0
 		move.b	wd_BorderLeft(a0),BoxBorderLeft+1
 		move.b	wd_BorderTop(a0),BoxBorderTop+1
 		move.l	UserPort,wd_UserPort(a0)
@@ -2243,7 +2341,10 @@ OpenMacBoxMono	move.w	#VMODE_1BIT,vVideoMode(a5)
 
 ; Refresh-Kram einrichten
 		move.l	#WinRefProc,vRefProc(a5)
-		st.b	IsRefreshing		;Refresh-Task erzeugen
+		tst.b	BoxColour
+		beq	5$
+		move.l	#WinColRefProc,vRefProc(a5)
+5$		st.b	IsRefreshing		;Refresh-Task erzeugen
 
 		moveq	#0,d0			;Alles OK
 		rts
@@ -2485,8 +2586,11 @@ DoCloseVideo	move.l	_ExecBase,a6
 ; Mac-In-A-Box-Pens freigeben (egal ob sie obtained sind)
 DoCloseAmiga	cmp.w	#VTYPE_MACINABOX,vVideoType(a5)
 		bne	10$
-		cmp.w	#VMODE_15BIT,vVideoMode(a5)
-		beq	DoClosePIP
+		tst.b	BoxIsPIP
+		bne	DoClosePIP
+		bsr	FreeBoxConv
+		tst.b	BoxColour		;Farbfenster: keine Stifte geholt
+		bne	10$
 		tst.b	HasGfx39
 		beq	10$
 		move.l	_GfxBase,a6
@@ -2573,6 +2677,16 @@ DCVWindowClosed	cmp.w	#VTYPE_EXTERNAL,vVideoType(a5)
 		move.l	vSegment(a5),d1
 		JSRLIB	UnLoadSeg
 		bra	DCVScreenClosed
+
+; Umrechenpuffer des Farbfensters (15 Bit) freigeben
+FreeBoxConv	move.l	BoxConvBuf,d0
+		beq	1$
+		move.l	d0,a1
+		move.l	BoxConvSize,d0
+		move.l	_ExecBase,a6
+		JSRLIB	FreeMem
+		clr.l	BoxConvBuf
+1$		rts
 
 ; PIP schließen
 DoClosePIP	move.l	vWindow(a5),d0
@@ -4303,6 +4417,186 @@ WinRefProc	cmp.w	#VMODE_1BIT,vVideoMode(a5)
 		jmp	WritePixelArray(a6)
 
 
+; Refresh fuer das Amiga-Fenster in Farbe (8, 15 oder 24 Bit im Puffer).
+; Mit MMU-Refresh nur die Zeilen der beschriebenen Seiten; jeder 16. Durchgang
+; und ohne MMU-Refresh das ganze Fenster (das Fenster ist SimpleRefresh ohne
+; Refresh-Meldungen: was ein anderes Fenster verdeckt hat, kommt so wieder).
+WinColRefProc	addq.b	#1,BoxPass
+		and.b	#15,BoxPass
+		beq	WCFull
+		tst.w	MMURefresh
+		beq	WCFull
+		tst.l	vRefPageTable(a5)
+		beq	WCFull
+
+		JSRSELF	FlushMMU
+		move.l	vRefPageTable(a5),a4
+		moveq	#0,d4			;d4: Seite
+		moveq	#-1,d5			;d5: erste Seite des Laufs (-1: keiner)
+		moveq	#0,d7
+		move.w	vScreenPages(a5),d7	;d7: Anzahl Seiten
+1$		cmp.l	d7,d4
+		bhs	3$
+		move.l	(a4)+,a0
+		bclr	#4,(a0)
+		beq	2$
+		tst.l	d5
+		bpl	4$
+		move.l	d4,d5
+		bra	4$
+2$		tst.l	d5
+		bmi	4$
+		bsr	WCBand
+		moveq	#-1,d5
+4$		addq.l	#1,d4
+		bra	1$
+3$		tst.l	d5
+		bmi	5$
+		bsr	WCBand
+5$		tst.l	vScreenRest(a5)		;Der Rest nach der letzten ganzen Seite: immer
+		beq	6$
+		move.l	d7,d5
+		move.l	d7,d4
+		addq.l	#1,d4
+		bsr	WCBand
+6$		rts
+
+WCFull		moveq	#0,d0
+		move.l	vScreenY(a5),d1
+		bra	WCBlit
+
+; Seiten d5..d4-1 -> Zeilen
+WCBand		movem.l	d4-d7/a4,-(sp)
+		move.l	d5,d0
+		mulu.l	PageSize,d0
+		divu.l	vBytesPerRow(a5),d0	;d0: erste Zeile
+		move.l	d4,d1
+		mulu.l	PageSize,d1
+		add.l	vBytesPerRow(a5),d1
+		subq.l	#1,d1
+		divu.l	vBytesPerRow(a5),d1	;d1: letzte Zeile + 1
+		cmp.l	vScreenY(a5),d1
+		bls	1$
+		move.l	vScreenY(a5),d1
+1$		sub.l	d0,d1
+		bls	2$
+		bsr	WCBlit
+2$		movem.l	(sp)+,d4-d7/a4
+		rts
+
+; d1 Zeilen ab Zeile d0 ins Fenster
+WCBlit		movem.l	d2-d7/a2-a6,-(sp)
+		move.l	d1,d6			;SizeY
+		move.l	d0,d1			;SrcY
+		moveq	#0,d3
+		moveq	#0,d4
+		move.w	BoxBorderLeft,d3	;DestX
+		move.w	BoxBorderTop,d4
+		add.l	d1,d4			;DestY
+		move.l	vScreenX(a5),d5		;SizeX
+		move.l	vWindow(a5),a1
+		move.l	wd_RPort(a1),a1
+		move.l	_CyberGfxBase,a6
+		move.w	vVideoMode(a5),d0
+		cmp.w	#VMODE_8BIT,d0
+		beq	WCBlit8
+		cmp.w	#VMODE_15BIT,d0
+		beq	WCBlit15
+
+		move.l	vScrnBase(a5),a0	;24 Bit: xRGB wie der Mac
+		move.l	vBytesPerRow(a5),d2
+		moveq	#0,d0
+		moveq	#RECTFMT_ARGB,d7
+		jsr	WritePixelArray(a6)
+WCBlitEnd	movem.l	(sp)+,d2-d7/a2-a6
+		rts
+
+WCBlit8		lea	vLoadRGBColors(a5),a0	;8 Bit: Farbtabelle des Mac als xRGB
+		lea	BoxCTab,a2
+		move.w	#255,d0
+1$		moveq	#0,d7
+		move.b	(a0),d7
+		lsl.l	#8,d7
+		move.b	4(a0),d7
+		lsl.l	#8,d7
+		move.b	8(a0),d7
+		move.l	d7,(a2)+
+		lea	12(a0),a0
+		dbra	d0,1$
+		movem.l	d1/d6/a3,-(sp)		;Zeilen ueber die Tabelle nach xRGB umrechnen
+		lea	BoxCTab,a3		; (WriteLUTPixelArray gibt es nicht ueberall)
+		move.l	vScrnBase(a5),a0
+		move.l	d1,d0
+		mulu.l	vBytesPerRow(a5),d0
+		add.l	d0,a0
+		move.l	BoxConvBuf,a2
+		move.l	d1,d0
+		mulu.l	d5,d0
+		lsl.l	#2,d0
+		add.l	d0,a2
+		move.l	d6,d0
+		mulu.l	d5,d0			;Anzahl Pixel
+		moveq	#0,d7
+2$		move.b	(a0)+,d7
+		move.l	(a3,d7.w*4),(a2)+
+		subq.l	#1,d0
+		bne	2$
+		movem.l	(sp)+,d1/d6/a3
+		move.l	BoxConvBuf,a0
+		move.l	d5,d2
+		lsl.l	#2,d2
+		moveq	#0,d0
+		moveq	#RECTFMT_ARGB,d7
+		jsr	WritePixelArray(a6)
+		bra	WCBlitEnd
+
+WCBlit15	movem.l	d1/d6,-(sp)		;15 Bit: Zeilen nach xRGB umrechnen
+		move.l	vScrnBase(a5),a0
+		move.l	d1,d0
+		mulu.l	vBytesPerRow(a5),d0
+		add.l	d0,a0
+		move.l	BoxConvBuf,a2
+		move.l	d1,d0
+		mulu.l	d5,d0
+		lsl.l	#2,d0
+		add.l	d0,a2
+		move.l	d6,d0
+		mulu.l	d5,d0			;Anzahl Pixel
+1$		move.w	(a0)+,d7
+		move.w	d7,d2			;Rot
+		lsr.w	#7,d2
+		and.w	#$f8,d2
+		move.b	d2,d1
+		lsr.b	#5,d1
+		or.b	d1,d2
+		clr.b	(a2)+
+		move.b	d2,(a2)+
+		move.w	d7,d2			;Gruen
+		lsr.w	#2,d2
+		and.w	#$f8,d2
+		move.b	d2,d1
+		lsr.b	#5,d1
+		or.b	d1,d2
+		move.b	d2,(a2)+
+		move.w	d7,d2			;Blau
+		lsl.w	#3,d2
+		and.w	#$f8,d2
+		move.b	d2,d1
+		lsr.b	#5,d1
+		or.b	d1,d2
+		move.b	d2,(a2)+
+		subq.l	#1,d0
+		bne	1$
+		movem.l	(sp)+,d1/d6
+		move.l	BoxConvBuf,a0
+		move.l	d5,d2
+		lsl.l	#2,d2
+		moveq	#0,d0
+		moveq	#RECTFMT_ARGB,d7
+		jsr	WritePixelArray(a6)
+		bra	WCBlitEnd
+
+
 **
 ** Default Lock-Procedures (-> Plane1Base)
 ** a5: VideoInfo
@@ -5061,6 +5355,13 @@ TheRect		ds.b	ra_SIZEOF	;Für QueryOverscan
 
 MacBoxBitMap	ds.b	bm_SIZEOF	;Für Mac-In-A-Box V37
 PIPBitmap	ds.l	1
+BoxConvBuf	ds.l	1	;Farbfenster 8/15 Bit: Puffer in xRGB
+BoxConvSize	ds.l	1
+BoxCTab		ds.l	256	;Farbfenster 8 Bit: Farbtabelle in xRGB
+BoxIsPIP	ds.b	1	;#0: das Amiga-Fenster ist ein P96-PIP
+BoxColour	ds.b	1	;#0: das Amiga-Fenster ist farbig (WinColRefProc)
+BoxPass		ds.b	1	;Zaehler der Refresh-Durchgaenge
+		ds.b	1
 
 		CNOP	0,4
 ScrnBase1	ds.l	1	;Anfang des Mac-Grafikspeichers

@@ -1,15 +1,15 @@
-# ShapeShifter 3.21
+# ShapeShifter 3.22
 
 ShapeShifter is Christian Bauer's Macintosh II emulator for the Amiga. It runs
 System 7 to Mac OS 8.1 as an ordinary AmigaOS task, with Mac code executing
 directly on the Amiga's 68020-68060.
 
 This repository starts from the ShapeShifter 3.11 source that Christian Bauer
-released under the ISC licence, and adds fixes and features. Version 3.21 is
+released under the ISC licence, and adds fixes and features. Version 3.22 is
 continued by Laine Jones. It is **not** Christian Bauer's release; please do not
 send him bug reports for it, report them here.
 
-**Status: 3.21, released 29 November 2026.** It has run on three real Amigas and in WinUAE. See
+**Status: 3.22, released 29 November 2026.** It has run on three real Amigas and in WinUAE. See
 [Tested](#tested) and [Known issues](#known-issues) before trusting it with anything you care about.
 
 ## What is new since 3.11
@@ -62,6 +62,31 @@ send him bug reports for it, report them here.
   start or reset skips it.
 - The Mac disk tools from the MacBrowse project: `MacBrowse`, `MacMount` and
   `L:MacHFS-Handler` read and write Mac disk images from the Amiga side.
+
+## New in 3.22
+
+- **Amiga window in colour.** With the screen type "Amiga window" and 256,
+  thousands or millions of colours selected, the Mac now appears in colour
+  in a window on a hi- or truecolour Workbench of a graphics card
+  (cybergraphics.library; PrismRTG's own one counts). On other screens, and
+  with fewer colours selected, the window stays black and white. With MMU
+  refresh on, only the lines the Mac changed are redrawn.
+- Fixed: with the Amiga mouse pointer (always used in the Amiga window) the
+  Mac's pointer stayed in the top left corner under Mac OS 8.1, so every
+  click landed there.
+- Fixed: under PrismRTG the Amiga window stayed empty. ShapeShifter first
+  tried a Picasso96 video window there and got a window that shows nothing.
+- Tested on an Amiga 4000 (68060, PrismRTG, 800x600 Workbench in
+  truecolour, Mac OS 8.1): the window in black and white, 256, thousands
+  and millions of colours, menus by mouse, Shut Down; the window dragged,
+  covered by another window and uncovered again; 16 colours selected
+  (black and white, as described).
+- Tested in WinUAE (A4000 68060, Picasso96 with the 3.6.2 libraries on
+  uaegfx, 800x600 Workbench in 16 and in 24 bit): the window in 256,
+  thousands and millions of colours, with and without MMU refresh, Shut
+  Down by mouse.
+- Not tested: CyberGraphX, the window on a 68030, speed, a person at the
+  mouse (pointer and clicks were scripted).
 
 ## New in 3.21
 
@@ -195,7 +220,7 @@ ShapeShifter drawer.
 
 ## Using it
 
-Unpack `ShapeShifter-3.21.lha` on the Amiga and double-click
+Unpack `ShapeShifter-3.22.lha` on the Amiga and double-click
 `Install_ShapeShifter`. The manual is `ShapeShifter.guide` (English) and
 `ShapeShifter_DE.guide` (German); start with **Quick start**. You need a Macintosh
 ROM file from a Mac you own and a Macintosh system to install; neither is part
@@ -209,7 +234,7 @@ The sources are 68k assembler in Latin-1. They build under Linux or WSL with
 
 ```
 ./build.sh          # out/ShapeShifter, out/ReserveLow, out/Catalogs
-python3 mkdist.py   # dist/ShapeShifter-3.21.lha
+python3 mkdist.py   # dist/ShapeShifter-3.22.lha
 ```
 
 `mkdist.py` takes the Mac disk tools from a checkout of
@@ -249,6 +274,26 @@ runs through MuEVD 47.2, the Savage040-060 2.41 demo drivers, AGABoost 0.94
 and AmigaAGA-EVD 1.2. TurboEVD 2.0 does not start there: it reports "MMU
 tables incompatible" with mmu.library 47, under ShapeShifter 3.11 as well.
 None of these runs measured speed.
+
+WinnerEVD 1.2 (the Mac in a window, in colour) does not start with 3.21: it
+reports "Unsupported ShapeShifter version". It changes ShapeShifter's code
+in memory and knows versions 3.2 to 3.10 only. PippinEVD 1.1 needs a
+graphics card with a hardware video window and was not run.
+
+More of the old drivers were run once after 3.21, in WinUAE (A4000,
+Kickstart 3.2.3, Mac OS 8.1, 640x480):
+
+- Savage060Demo (68060, AGA, 256 colours) and AGABoost 0.94 for the
+  68EC030 (68030, AGA, 256 colours) work.
+- P96_TurboSVD 1.4 works in 256 colours under Picasso96 3.6.2. In thousands
+  and millions of colours it reports "Can not open emulation screen" on the
+  emulated card, under ShapeShifter 3.11 as well.
+- CyberWB 1.0 (an alpha for ShapeShifter 3.5, the Mac in a window in 256
+  colours) opens a window that stays grey and does not end with the Mac,
+  under 3.11 as well. The built-in colour window replaces it.
+- Savage030Demo 1.3 ("The MMU is already in use") and FastECS 1.2 (the
+  screen cannot be created) do not start on the emulated 68030, under 3.11
+  as well. Neither was tried on a real 68030.
 
 ## Known issues
 

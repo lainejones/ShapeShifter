@@ -3016,10 +3016,13 @@ VBLExit		rts
 ; Amiga-Mauszeiger: Keinen Mac-Cursor darstellen
 VBLBoxCursor	move.l	AmigaMouseXY,d0
 		swap	d0
-		move.l	d0,$830		;Mouse
-		clr.b	$8ce		;CrsrNew
-		clr.b	$8d2		;CrsrObscure
-		rts
+		cmp.l	$828,d0		;MTemp: hat sich die Position geaendert?
+		beq	1$
+		move.l	d0,$828		;MTemp und RawMouse setzen und dem Mac die
+		move.l	d0,$82c		; Bewegung melden (CrsrNew = CrsrCouple): er
+		move.b	$8cf,$8ce	; uebernimmt sie selbst nach Mouse. Mouse
+1$		clr.b	$8d2		; allein zu setzen (bis 3.21) genuegt Mac OS 8.1
+		rts			; nicht, dort blieb der Zeiger bei 16,16
 
 **
 ** RMBDOUBLE: a double-click, one button change every three VBlanks (the Mac

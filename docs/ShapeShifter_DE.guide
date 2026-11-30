@@ -1,12 +1,12 @@
 @DATABASE "ShapeShifter"
 @AUTHOR "Christian Bauer"
 @(C) "1994-2001 Christian Bauer"
-@$VER: ShapeShifter_DE.guide 3.21 (29.11.26)
+@$VER: ShapeShifter_DE.guide 3.22 (29.11.26)
 
 @NODE MAIN "ShapeShifter Bedienungsanleitung"
 
                              @{b}The ShapeShifter@{ub}
-                               Version 3.21
+                               Version 3.22
                   (gebaut aus dem veröffentlichten 3.11-Quelltext)
                               @{" Was ist neu? " LINK WhatsNew}
 
@@ -1351,12 +1351,27 @@ wird.
 
 Sie können ShapeShifter auch die Macintosh-Oberfläche in einem Fenster
 auf der Workbench darstellen lassen. Dabei wird der Amiga-Mauszeiger
-benutzt, um die Symbole und Menüs des Macintosh zu bedienen. Wenn Ihre
-Workbench ein Picasso96-Screen auf einer PIP-(Picture In Picture)-fähigen
-Grafikkarte (wie der Picasso IV) ist, versucht ShapeShifter, das PIP zur
-Darstellung zu benutzen (in 15 Bit Farbtiefe). Ansonsten ist die
-Anzeige nur zweifarbig. Gehen Sie bitte wie folgt vor, um ShapeShifter
-für die Anzeige in einem Fenster einzurichten:
+benutzt, um die Symbole und Menüs des Macintosh zu bedienen.
+
+Wie viele Farben das Fenster hat, hängt vom Workbench-Bildschirm und von
+der gewählten Farbtiefe ab:
+
+ · Auf einer Workbench mit Tausenden oder Millionen Farben auf einer
+   Grafikkarte (CyberGraphX, Picasso96 oder PrismRTG) zeigt das Fenster
+   den Macintosh mit den gewählten 256, Tausenden oder Millionen Farben.
+   Ist "MMU-Refresh" eingeschaltet, werden nur die Zeilen neu gezeichnet,
+   die der Macintosh geändert hat; das ist schneller.
+
+ · Wenn Ihre Workbench ein Picasso96-Screen auf einer PIP-(Picture In
+   Picture)-fähigen Grafikkarte (wie der Picasso IV) ist und der erste
+   Fall nicht zutrifft, versucht ShapeShifter, das PIP zur Darstellung zu
+   benutzen (in 15 Bit Farbtiefe).
+
+ · Ansonsten, und immer wenn Sie weniger als 256 Farben wählen, ist die
+   Anzeige nur zweifarbig.
+
+Gehen Sie bitte wie folgt vor, um ShapeShifter für die Anzeige in einem
+Fenster einzurichten:
 
 1. Rufen Sie das Fenster "Grafikeinstellungen" auf, falls nicht bereits
    geschehen.
@@ -1364,11 +1379,14 @@ für die Anzeige in einem Fenster einzurichten:
 2. Stellen Sie den @{b}Bildschirmtyp@{ub} auf @{b}"Amiga-Fenster"@{ub}.
 
 3. Geben Sie in den Feldern @{b}"Größe"@{ub} die gewünschte Größe des Fensters
-   (und damit der Macintosh-Oberfläche) ein.
+   (und damit der Macintosh-Oberfläche) ein. Es sollte auf den
+   Workbench-Bildschirm passen.
 
-4. Tragen Sie als @{b}"Refresh-Rate"@{ub} "1" oder "2" ein.
+4. Wählen Sie die @{b}Farbtiefe@{ub} (siehe oben).
 
-5. Klicken Sie im @{"Hauptfenster" LINK RefMain} auf @{b}"Speichern"@{ub}, um Ihre Einstellungen
+5. Tragen Sie als @{b}"Refresh-Rate"@{ub} "1" oder "2" ein.
+
+6. Klicken Sie im @{"Hauptfenster" LINK RefMain} auf @{b}"Speichern"@{ub}, um Ihre Einstellungen
    dauerhaft zu sichern.
 
 @ENDNODE
@@ -1524,7 +1542,7 @@ Bildschirmtyp ein Refresh erforderlich ist:
 Bildschirmtyp		1 Bit	2 Bit	4 Bit	8 Bit	15 Bit	24 Bit
 ----------------------------------------------------------------------
 Amiga Bitplanes		nein	ja	ja	ja	-	-
-Amiga-Fenster		ja	-	-	-	-	-
+Amiga-Fenster		ja	-	-	ja	ja	ja
 CyberGfx/P96		-	-	-	nein	(ja)	(ja)
 EGS			-	-	-	nein	ja	ja
 Extern				 --- abhängig vom Treiber ---
@@ -3261,8 +3279,10 @@ Viona Development arbeitet, müssen Sie diese Einstellung verwenden. Es
 sind nur Farbtiefen von 8, 15 und 24 Bit möglich, wobei bei 15 und 24 Bit
 ein @{"Umrechnen" LINK GraBasics} notwendig ist.
 
-"Amiga-Fenster" stellt die Macintosh-Oberfläche in 2 Farben in einem
-Fenster auf der Workbench dar. Dabei wird der Amiga-Mauszeiger zur
+"Amiga-Fenster" stellt die Macintosh-Oberfläche in einem Fenster auf der
+Workbench dar: in 256, Tausenden oder Millionen Farben auf einer Workbench
+mit Tausenden oder Millionen Farben auf einer Grafikkarte, sonst in
+2 Farben (siehe @{"Darstellung in einem Fenster" LINK GraWindow}). Dabei wird der Amiga-Mauszeiger zur
 Auswahl von Symbolen und Menüs des Macintosh benutzt. Dieser Typ kann
 nicht mit zwei Monitoren benutzt werden.
 
@@ -4103,6 +4123,14 @@ V3.11	25.Jan.2001
   - Bug beim Dateikopieren unter MacOS 8 Finder gefixt
   - 68060-Super-Bypass-Mode wegen eines CPU-Fehlers, der unter MacOS 8
     zu Tage tritt, abgeschaltet
+
+V3.22	29.Nov.2026
+  - "Amiga-Fenster" in 256, Tausenden oder Millionen Farben auf
+    Workbench-Bildschirmen mit Tausenden oder Millionen Farben auf einer
+    Grafikkarte
+  - Behoben: mit dem Amiga-Mauszeiger blieb der Macintosh-Zeiger unter
+    Mac OS 8.1 in der linken oberen Ecke
+  - Behoben: das "Amiga-Fenster" blieb unter PrismRTG leer
 
 V3.21	29.Nov.2026
   - Neue Option "Rechte Maustaste macht Doppelklick" (RMBDOUBLE)

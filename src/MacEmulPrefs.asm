@@ -2350,14 +2350,16 @@ GhostGraphics	move.l	_GadToolsBase,a6
 		lea	SettingsGadgets,a5
 
 ; Monitor 1
-		lea	EnableTags,a3		;Farbtiefe und DisplayID nicht bei Mac-In-A-Box
-		cmp.w	#VTYPE_MACINABOX,VideoType1
-		bne	1$
-		lea	DisableTags,a3
-1$		move.l	GDX_VideoMode1*4(a5),a0
+		lea	EnableTags,a3		;Farbtiefe: immer (Amiga-Fenster seit 3.22 auch in Farbe)
+		move.l	GDX_VideoMode1*4(a5),a0
 		move.l	GraphicsWnd,a1
 		sub.l	a2,a2
 		JSRLIB	GT_SetGadgetAttrsA
+		lea	EnableTags,a3		;DisplayID nicht bei Mac-In-A-Box
+		cmp.w	#VTYPE_MACINABOX,VideoType1
+		bne	1$
+		lea	DisableTags,a3
+1$
 		move.l	GDX_GetDisplayID1*4(a5),a0
 		move.l	GraphicsWnd,a1
 		sub.l	a2,a2

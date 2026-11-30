@@ -7,7 +7,7 @@
 ; Run it again to update: your settings, PRAM, ROM and Mac disks are kept.
 ; -------------------------------------------------------------------------
 (set @app-name "ShapeShifter")
-(set #version "3.21")
+(set #version "3.22")
 (set #reboot 0)
 (set #nope 0)
 (complete 0)
