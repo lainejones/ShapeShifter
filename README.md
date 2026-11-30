@@ -1,15 +1,15 @@
-# ShapeShifter 3.22
+# ShapeShifter 3.23
 
 ShapeShifter is Christian Bauer's Macintosh II emulator for the Amiga. It runs
 System 7 to Mac OS 8.1 as an ordinary AmigaOS task, with Mac code executing
 directly on the Amiga's 68020-68060.
 
 This repository starts from the ShapeShifter 3.11 source that Christian Bauer
-released under the ISC licence, and adds fixes and features. Version 3.22 is
+released under the ISC licence, and adds fixes and features. Version 3.23 is
 continued by Laine Jones. It is **not** Christian Bauer's release; please do not
 send him bug reports for it, report them here.
 
-**Status: 3.22, released 29 November 2026.** It has run on three real Amigas and in WinUAE. See
+**Status: 3.23, released 30 November 2026.** It has run on three real Amigas and in WinUAE. See
 [Tested](#tested) and [Known issues](#known-issues) before trusting it with anything you care about.
 
 ## What is new since 3.11
@@ -62,6 +62,62 @@ send him bug reports for it, report them here.
   start or reset skips it.
 - The Mac disk tools from the MacBrowse project: `MacBrowse`, `MacMount` and
   `L:MacHFS-Handler` read and write Mac disk images from the Amiga side.
+
+## New in 3.23
+
+- **MMU refresh on the 68030.** The option "MMU refresh" (only the parts of
+  the Mac screen that changed are redrawn) was limited to the 68040 and
+  68060. It now also works on a 68030 with MMU, in two cases:
+  - mmu.library runs the MMU (the usual Amiga OS 3.2 setup with the MMU
+    libraries). ShapeShifter asks the library for single pages over the Mac
+    screen memory while the Mac runs, and gives them back afterwards.
+  - The MMU is off. ShapeShifter switches it on with a table of its own
+    while the Mac runs, and off again at the end.
+
+  If something else has switched the MMU on without mmu.library, the option
+  is used only when the existing table already has single pages; otherwise,
+  and on a 68EC030, ShapeShifter falls back to the normal refresh. On a
+  first start the option is now on by default with AGA and a usable 68030
+  MMU too.
+- Tested in WinUAE (A1200, 68030 with MMU at about 25 MHz, Amiga OS
+  3.2.3, System 7.5, 16 MB, AGA screen). Time from start to the Finder in
+  Mac ticks (1/60 s), mean of two runs:
+
+  | Screen | Refresh | mmu.library | MMU off |
+  |---|---|---|---|
+  | 256 colours 512x384 | MMU refresh, rate 1 | 712 | 748 |
+  | 256 colours 512x384 | MMU refresh, rate 3 | 705 | 729 |
+  | 256 colours 512x384 | normal, rate 1 | 1707 | 1750 |
+  | 256 colours 512x384 | normal, rate 3 | 1040 | 1073 |
+  | 256 colours 512x384 | Savage030Demo | does not start | 654 |
+  | 16 colours 512x342 | MMU refresh, rate 1 | 740 | 837 |
+  | 16 colours 512x342 | MMU refresh, rate 3 | 708 | 775 |
+  | 16 colours 512x342 | normal, rate 1 | not measured | 984 |
+  | 16 colours 512x342 | normal, rate 3 | 799 | 812 |
+  | 16 colours 512x342 | FastECS | does not start | 616 |
+
+  In every run the picture was correct, About This Macintosh opened and Shut
+  Down worked. Also checked: Mac OS 8.1 in a Workbench window (256 colours,
+  16 bit Workbench) with mmu.library draws correctly; after quitting, the
+  MMU is off again in the second case and mmu.library's table is back to
+  what it was in the first; an emulated 68030 without MMU starts with the
+  option set and uses the normal refresh.
+- Tested on a real Amiga 2000 (68030 accelerator, Amiga OS 3.2.3,
+  mmu.library 47.11, ECS, System 7.5 in 16 colours at 512x342). Ticks to
+  the Finder: normal refresh 1169 (rate 3) and 1425 (rate 1); MMU refresh
+  1043 (rate 3) and 1077 and 1214 (rate 1, two runs). Picture correct,
+  About and Shut Down worked, mmu.library's table was back to what it was
+  afterwards. The first try there showed no gain: a real 68030 sets the
+  "page was written to" marks in memory without updating its data cache, so
+  ShapeShifter read old copies and fell back to the normal refresh. It now
+  clears the data cache before it reads them. The emulator does not have
+  this effect; the table above was measured before that change, and a
+  shorter run after it (256 colours at rate 1, the window, a 68030 without
+  MMU) gave the same results.
+- Not tested: anything but the boot time, real AGA hardware, the "MMU off"
+  case on real hardware, a 68030 whose MMU was set up by another program,
+  the new first-start default. The emulator does not model chip memory
+  speed exactly, so its figures are a guide only.
 
 ## New in 3.22
 
@@ -224,7 +280,7 @@ ShapeShifter drawer.
 
 ## Using it
 
-Unpack `ShapeShifter-3.22.lha` on the Amiga and double-click
+Unpack `ShapeShifter-3.23.lha` on the Amiga and double-click
 `Install_ShapeShifter`. The manual is `ShapeShifter.guide` (English) and
 `ShapeShifter_DE.guide` (German); start with **Quick start**. You need a Macintosh
 ROM file from a Mac you own and a Macintosh system to install; neither is part
@@ -238,7 +294,7 @@ The sources are 68k assembler in Latin-1. They build under Linux or WSL with
 
 ```
 ./build.sh          # out/ShapeShifter, out/ReserveLow, out/Catalogs
-python3 mkdist.py   # dist/ShapeShifter-3.22.lha
+python3 mkdist.py   # dist/ShapeShifter-3.23.lha
 ```
 
 `mkdist.py` takes the Mac disk tools from a checkout of
@@ -295,9 +351,15 @@ Kickstart 3.2.3, Mac OS 8.1, 640x480):
 - CyberWB 1.0 (an alpha for ShapeShifter 3.5, the Mac in a window in 256
   colours) opens a window that stays grey and does not end with the Mac,
   under 3.11 as well. The built-in colour window replaces it.
-- Savage030Demo 1.3 ("The MMU is already in use") and FastECS 1.2 (the
-  screen cannot be created) do not start on the emulated 68030, under 3.11
-  as well. Neither was tried on a real 68030.
+- Savage030Demo 1.3 (68030, AGA, 256 colours, 512x384) and FastECS 1.2
+  (68030, 16 colours, 512x342) want the 68030's MMU for themselves. On a
+  system where mmu.library has switched the MMU on (the usual Amiga OS 3.2
+  setup with the MMU libraries) they do not start: Savage030Demo reports
+  "The MMU is already in use", FastECS that the screen cannot be created,
+  under 3.11 as well. FastECS did the same on a real Amiga 2000 with a
+  68030. Started on the emulated 68030 without the CPU and MMU libraries,
+  both work. The built-in screens need no such change, and from 3.23
+  on "MMU refresh" gives them nearly the same speed on a 68030.
 
 ## Known issues
 

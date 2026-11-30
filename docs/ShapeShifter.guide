@@ -1,12 +1,12 @@
 @DATABASE "ShapeShifter"
 @AUTHOR "Christian Bauer"
 @(C) "1994-1999 Christian Bauer"
-@$VER: ShapeShifter.guide 3.22 (29.11.26)
+@$VER: ShapeShifter.guide 3.23 (30.11.26)
 
 @NODE MAIN "ShapeShifter Manual"
 
                              @{b}The ShapeShifter@{ub}
-                               Version 3.22
+                               Version 3.23
                                @{" What's new? " LINK WhatsNew}
                   (built from the released 3.11 source)
 
@@ -234,7 +234,7 @@ leaves the setting alone. The details are in the @{"Reference" LINK Reference}.
                     lower is smoother and costs more time
  Black border       on
  Refresh always     off
- MMU refresh        Defaults: on with AGA and an MMU that is in use
+ MMU refresh        Defaults: on with AGA and an MMU that can be used
  Amiga mouse ptr    off
 
 @{b}Volumes/Disks@{ub}
@@ -1404,10 +1404,16 @@ use a graphics card with "chunky" modes (that are, for instance, all
 graphics cards based on a VGA chipset in 256 colors). Then the conversion
 is not necessary and the speed will go up extremely.
 
-If you have a 68040/060 processor and enabled the option "MMU refresh",
-ShapeShifter will try to use the MMU to only update the portions of the
-screen that have actually changed. In this case, you can set the refresh
-rate to "1".
+If your processor has an MMU (68030, 68040 or 68060) and you enabled the
+option "MMU refresh", ShapeShifter will try to use the MMU to only update
+the portions of the screen that have actually changed. In this case, you
+can set the refresh rate to "1".
+
+On a 68030 this works in two cases: when mmu.library runs the MMU (the
+usual setup of Amiga OS 3.2 with the MMU libraries installed), and when
+the MMU is switched off. In the second case ShapeShifter switches the MMU
+on with a table of its own while the Macintosh runs, and off again when
+you quit. A 68EC030 has no MMU.
 
 If you don't own a graphics card, you should select "Amiga bitplanes" and
 1 bit color depth, otherwise "CyberGfx/P96"/"EGS"/"External" and 8 bit
@@ -3106,8 +3112,9 @@ but slowing down the graphics speed.
 
 @{b}MMU refresh:@{ub} When this option is enabled, ShapeShifter will try to use
 to MMU to only refresh the parts of the screen that have changed. This will
-only work on 68040/060s with default MMU setup and has no effect on other
-processors.
+only work on 68040/060s with default MMU setup, and on a 68030 whose MMU is
+run by mmu.library or is switched off (see @{"Setting the refresh" LINK GraRefresh}). The gadget cannot be
+selected when ShapeShifter finds no MMU it can use.
 
 @{b}Amiga mouse pointer:@{ub} If this box is checked, the Amiga mouse
 pointer will be used for selecting things on the Macintosh side, too.
@@ -3855,6 +3862,9 @@ V3.11	25.Jan.2001
   - Fixed MacOS 8 Finder file copy bug
   - Disabled 68060 Super Bypass mode because of a CPU bug that is
     triggered by MacOS 8
+
+V3.23	30.Nov.2026
+  - "MMU refresh" on the 68030, with mmu.library or with the MMU off
 
 V3.22	29.Nov.2026
   - "Amiga window" in 256, thousands or millions of colors on Workbench

@@ -9,7 +9,7 @@ MSG_ABOUT_REQ (//)
 ShapeShifter V%d.%d\n\
 ©1993-2001 by\n\
 Christian Bauer\n\n\
-Version 3.22 is continued by\n\
+Version 3.23 is continued by\n\
 Laine Jones\n\
 from the released 3.11 source.\n\n\
 Freely distributable.
@@ -712,7 +712,7 @@ MSG_HELP_REFALWAYS (//)
 Convert in 8 bit too, so the Mac never draws on another screen
 ;
 MSG_HELP_MMUREF (//)
-68040/060: only update the parts of the screen that changed
+68030/040/060 with MMU: only update the parts of the screen that changed
 ;
 MSG_HELP_AMIMOUSE (//)
 Use the Amiga mouse pointer on the Mac side as well

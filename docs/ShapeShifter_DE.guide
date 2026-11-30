@@ -1,12 +1,12 @@
 @DATABASE "ShapeShifter"
 @AUTHOR "Christian Bauer"
 @(C) "1994-2001 Christian Bauer"
-@$VER: ShapeShifter_DE.guide 3.22 (29.11.26)
+@$VER: ShapeShifter_DE.guide 3.23 (30.11.26)
 
 @NODE MAIN "ShapeShifter Bedienungsanleitung"
 
                              @{b}The ShapeShifter@{ub}
-                               Version 3.22
+                               Version 3.23
                   (gebaut aus dem veröffentlichten 3.11-Quelltext)
                               @{" Was ist neu? " LINK WhatsNew}
 
@@ -250,7 +250,7 @@ steht, lässt er die Einstellung in Ruhe. Einzelheiten stehen im
                     kleiner ist flüssiger und kostet mehr Rechenzeit
  Schwarzer Rahmen   ein
  Immer refreshen    aus
- MMU-Refresh        Vorgaben: ein mit AGA und einer benutzten MMU
+ MMU-Refresh        Vorgaben: ein mit AGA und einer benutzbaren MMU
  Amiga-Mauszeiger   aus
 
 @{b}Datenträger@{ub}
@@ -1513,11 +1513,17 @@ vernünftigen Arbeiten zu langsam. Wollen Sie regelmäßig mit mehr als
 basieren, bei 256 Farben). Dann ist das Umrechnen nicht mehr erforderlich
 und die Geschwindigkeit nimmt stark zu.
 
-Wenn Sie einen 68040/060-Prozessor besitzen und die Option "MMU-Refresh"
-eingeschaltet haben, versucht ShapeShifter, die MMU zu benutzen, um nur
-noch diejenigen Teile des Bildschirms neu zu berechnen, die sich auch
-tatsächlich geändert haben. In diesem Fall können Sie die Refresh-Rate
-getrost auf "1" setzen.
+Wenn Ihr Prozessor eine MMU hat (68030, 68040 oder 68060) und Sie die
+Option "MMU-Refresh" eingeschaltet haben, versucht ShapeShifter, die MMU
+zu benutzen, um nur noch diejenigen Teile des Bildschirms neu zu
+berechnen, die sich auch tatsächlich geändert haben. In diesem Fall können
+Sie die Refresh-Rate getrost auf "1" setzen.
+
+Auf einem 68030 geht das in zwei Fällen: wenn die mmu.library die MMU
+betreibt (üblich unter Amiga OS 3.2 mit installierten MMU-Libraries) und
+wenn die MMU ausgeschaltet ist. Im zweiten Fall schaltet ShapeShifter die
+MMU mit einer eigenen Tabelle ein, solange der Macintosh läuft, und beim
+Beenden wieder aus. Ein 68EC030 hat keine MMU.
 
 Wenn Sie keine Grafikkarte besitzen, sollten Sie "Amiga Bitplanes" und 1
 Bit Farbtiefe einstellen, sonst "CyberGfx/P96"/"EGS"/"Extern" und 8 Bit
@@ -3327,8 +3333,10 @@ langsamer ist, aber diesen unerwünschten Effekt verhindert.
 @{b}MMU-Refresh:@{ub} Wenn diese Option angeschaltet ist, versucht
 ShapeShifter, die MMU zu benutzen, um nur noch die geänderten Teile des
 Bildschirms zu refreshen. Das funktioniert nur auf 68040/060-Prozessoren
-mit der standardmäßigen MMU-Konfiguration und ist auf anderen Prozessoren
-ohne Wirkung.
+mit der standardmäßigen MMU-Konfiguration und auf einem 68030, dessen MMU
+von der mmu.library betrieben wird oder ausgeschaltet ist (siehe
+@{"Einstellen des Refreshs" LINK GraRefresh}). Das Gadget lässt sich nicht anwählen, wenn ShapeShifter
+keine MMU findet, die es benutzen kann.
 
 @{b}Amiga-Mauszeiger:@{ub} Wenn dieses Feld ausgewählt ist, wird auch
 auf Macintosh-Seite der Amiga-Mauszeiger zum Auswählen benutzt. Dies ist
@@ -4123,6 +4131,10 @@ V3.11	25.Jan.2001
   - Bug beim Dateikopieren unter MacOS 8 Finder gefixt
   - 68060-Super-Bypass-Mode wegen eines CPU-Fehlers, der unter MacOS 8
     zu Tage tritt, abgeschaltet
+
+V3.23	30.Nov.2026
+  - "MMU-Refresh" auf dem 68030, mit der mmu.library oder mit
+    ausgeschalteter MMU
 
 V3.22	29.Nov.2026
   - "Amiga-Fenster" in 256, Tausenden oder Millionen Farben auf

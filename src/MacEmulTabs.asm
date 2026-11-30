@@ -99,6 +99,7 @@ CATCOMP_NUMBERS	= 1
 		XREF	CloseSettingsWindow
 		XREF	HasFPU
 		XREF	HasMMU
+		XREF	HasMMU30
 		XREF	OptNoCopyBack
 		XREF	OptRemap8K
 		XREF	OptEnforcer
@@ -1385,6 +1386,8 @@ MakeCPUInfo	movem.l	d0-d1/a0-a2/a6,-(sp)
 6$		bsr	StrCat
 		move.l	CPUMMUP,a0
 		tst.b	HasMMU
+		bne	7$
+		tst.b	HasMMU30
 		bne	7$
 		move.l	CPUNoMMUP,a0
 7$		bsr	StrCat

@@ -52,6 +52,8 @@ DEBUG_DETAIL	SET 0
 		XREF	UserPort		;MacEmul.asm
 		XREF	EGSUserPort
 		XREF	PageSize
+		XREF	HasMMU30
+		XREF	DummyDesc
 		XREF	SubtaskSet
 		XDEF	BoxBorderLeft
 		XDEF	BoxBorderTop
@@ -2514,6 +2516,19 @@ AllocRefMem	move.l	vBytesPerRow(a5),d0
 		tst.w	MMURefresh
 		beq	ARMDone
 
+; 68030: die MMU hat fuer den Speicher erst einmal keine einzelnen Seiten
+		tst.b	HasMMU30
+		beq	5$
+		move.l	vScrnBase(a5),d0
+		moveq	#0,d1
+		move.w	vScreenPages(a5),d1
+		beq	ARMNoMMU
+		mulu.l	PageSize,d1
+		JSRSELF	PrepMMU30
+		tst.l	d0
+		bne	ARMNoMMU
+5$
+
 ; Ja, Seitentabelle holen
 		moveq	#0,d0
 		move.w	vScreenPages(a5),d0
@@ -2529,13 +2544,62 @@ AllocRefMem	move.l	vBytesPerRow(a5),d0
 		move.w	vScreenPages(a5),d7
 		subq.w	#1,d7
 2$		move.l	d6,d0
-		JSRSELF	GetMMUPage
-		addq.l	#3,a0
+		tst.b	HasMMU30
+		beq	6$
+		JSRSELF	GetMMUPage30
+		bne	7$
+		lea	DummyDesc-3,a0		;(kein Deskriptor: immer auffrischen)
+		bra	7$
+6$		JSRSELF	GetMMUPage
+7$		addq.l	#3,a0
 		move.l	a0,(a2)+
 		add.l	PageSize,d6
 		dbra	d7,2$
 
 ARMDone		moveq	#0,d0
+		rts
+
+ARMNoMMU	clr.w	MMURefresh		;Geht mit dieser MMU nicht: ohne
+		bra	ARMDone
+
+
+*
+* ATC flushen, bevor die Seiten abgefragt werden. a5: VideoInfo.
+* 68030: mmu.library kann ihre Tabellen jederzeit neu bauen, deshalb hier
+* nachsehen, ob der Deskriptor der ersten Seite noch da ist, wo er war,
+* und sonst die Seitentabelle neu erstellen
+*
+
+RefFlush	tst.b	HasMMU30
+		bne	1$
+		JMPSELF	FlushMMU
+1$		movem.l	d0-d1/d6-d7/a0-a2,-(sp)
+		st.b	DummyDesc
+		move.l	vScrnBase(a5),d0
+		JSRSELF	FlushMMU30		;a0: Deskriptor der ersten Seite
+		move.l	vRefPageTable(a5),d1
+		beq	9$
+		move.l	d1,a2
+		move.l	a0,d1
+		beq	2$
+		addq.l	#3,a0
+		cmp.l	(a2),a0
+		beq	9$
+		bra	3$
+2$		cmp.l	#DummyDesc,(a2)		;Keine Seiten mehr: das wissen wir schon?
+		beq	9$
+3$		move.l	vScrnBase(a5),d6
+		move.w	vScreenPages(a5),d7
+		subq.w	#1,d7
+4$		move.l	d6,d0
+		JSRSELF	GetMMUPage30
+		bne	5$
+		lea	DummyDesc-3,a0
+5$		addq.l	#3,a0
+		move.l	a0,(a2)+
+		add.l	PageSize,d6
+		dbra	d7,4$
+9$		movem.l	(sp)+,d0-d1/d6-d7/a0-a2
 		rts
 
 ARMNoMem	moveq	#-1,d0
@@ -2559,7 +2623,16 @@ CloseVideo	bsr	DeleteRefTask
 *
 
 ; Refresh-Speicher freigeben
-DoCloseVideo	move.l	_ExecBase,a6
+DoCloseVideo	tst.l	vRefPageTable(a5)	;68030: die einzelnen Seiten wieder hergeben
+		beq	30$
+		tst.b	HasMMU30
+		beq	30$
+		move.l	vScrnBase(a5),d0
+		moveq	#0,d1
+		move.w	vScreenPages(a5),d1
+		mulu.l	PageSize,d1
+		JSRSELF	UnprepMMU30
+30$		move.l	_ExecBase,a6
 		move.l	vRefreshMem(a5),d0
 		beq	2$
 		move.l	d0,a1
@@ -2971,7 +3044,7 @@ Refresh2Bit	tst.b	IsDeltaRefresh		;Comparison Buffer?
 		tst.w	MMURefresh		;MMU-Refresh?
 		beq	Ref2All
 
-		JSRSELF	FlushMMU
+		jsr	RefFlush
 
 		move.l	vScrnBase(a5),a3	;a3: Zeiger in Mac-Speicher
 		move.l	Plane1Base,a4		;a4: Zeiger auf Bitplane 1
@@ -3190,7 +3263,7 @@ Refresh4Bit	tst.b	IsDeltaRefresh		;Comparison Buffer?
 		tst.w	MMURefresh		;MMU-Refresh?
 		beq	Ref4All
 
-		JSRSELF	FlushMMU
+		jsr	RefFlush
 
 		move.l	Plane1Base,a1		;a1..a4: Zeiger in Amiga-Speicher
 		move.l	Plane2Base,a2
@@ -3562,7 +3635,7 @@ Refresh8Bit	tst.b	IsDeltaRefresh		;Comparison Buffer?
 		tst.w	MMURefresh		;MMU-Refresh?
 		beq	Ref8All
 
-		JSRSELF	FlushMMU
+		jsr	RefFlush
 
 		move.l	vRefPageTable(a5),a6	;a6: Zeiger in Seitentabelle
 		moveq	#0,d6			;d6: Index in Mac-Speicher
@@ -3824,7 +3897,7 @@ madd2		add.w	#560,a1
 RefRGB15PC	tst.w	MMURefresh		;MMU-Refresh?
 		beq	RefRGB15PCAll
 
-		JSRSELF	FlushMMU
+		jsr	RefFlush
 
 		move.l	vScrnBase(a5),a3	;a3: Zeiger in Mac-Speicher
 		move.l	Plane1Base,a4		;a4: Zeiger in Amiga-Speicher
@@ -3887,7 +3960,7 @@ RefRGB15PCNext	dbra	d1,RefRGB15PCLoop
 RefBGR15PC	tst.w	MMURefresh		;MMU-Refresh?
 		beq	RefBGR15PCAll
 
-		JSRSELF	FlushMMU
+		jsr	RefFlush
 
 		move.l	vScrnBase(a5),a3	;a3: Zeiger in Mac-Speicher
 		move.l	Plane1Base,a4		;a4: Zeiger in Amiga-Speicher
@@ -3962,7 +4035,7 @@ RefBGR15PCSame	move.l	d5,(a1)+
 RefRGB16PC	tst.w	MMURefresh		;MMU-Refresh?
 		beq	RefRGB16PCAll
 
-		JSRSELF	FlushMMU
+		jsr	RefFlush
 
 		move.l	vScrnBase(a5),a3	;a3: Zeiger in Mac-Speicher
 		move.l	Plane1Base,a4		;a4: Zeiger in Amiga-Speicher
@@ -4035,7 +4108,7 @@ RefRGB16PCSame	move.l	d5,(a1)+
 RefRGB16	tst.w	MMURefresh		;MMU-Refresh?
 		beq	RefRGB16All
 
-		JSRSELF	FlushMMU
+		jsr	RefFlush
 
 		move.l	vScrnBase(a5),a3	;a3: Zeiger in Mac-Speicher
 		move.l	Plane1Base,a4		;a4: Zeiger in Amiga-Speicher
@@ -4102,7 +4175,7 @@ RefRGB16Same	move.l	d5,(a1)+
 RefRGB24	tst.w	MMURefresh		;MMU-Refresh?
 		beq	RefRGB24All
 
-		JSRSELF	FlushMMU
+		jsr	RefFlush
 
 		move.l	vScrnBase(a5),a3	;a3: Zeiger in Mac-Speicher
 		move.l	Plane1Base,a4		;a4: Zeiger in Amiga-Speicher
@@ -4159,7 +4232,7 @@ RefRGB24Next	dbra	d5,RefRGB24Loop
 RefBGR24	tst.w	MMURefresh		;MMU-Refresh?
 		beq	RefBGR24All
 
-		JSRSELF	FlushMMU
+		jsr	RefFlush
 
 		move.l	vScrnBase(a5),a3	;a3: Zeiger in Mac-Speicher
 		move.l	Plane1Base,a4		;a4: Zeiger in Amiga-Speicher
@@ -4224,7 +4297,7 @@ RefBGR24Next	dbra	d5,RefBGR24Loop
 RefBGRA32	tst.w	MMURefresh		;MMU-Refresh?
 		beq	RefBGRA32All
 
-		JSRSELF	FlushMMU
+		jsr	RefFlush
 
 		move.l	vScrnBase(a5),a3	;a3: Zeiger in Mac-Speicher
 		move.l	Plane1Base,a4		;a4: Zeiger in Amiga-Speicher
@@ -4287,7 +4360,7 @@ RefBGRA32Next	dbra	d5,RefBGRA32Loop
 RefRGBA32	tst.w	MMURefresh		;MMU-Refresh?
 		beq	RefRGBA32All
 
-		JSRSELF	FlushMMU
+		jsr	RefFlush
 
 		move.l	vScrnBase(a5),a3	;a3: Zeiger in Mac-Speicher
 		move.l	Plane1Base,a4		;a4: Zeiger in Amiga-Speicher
@@ -4340,7 +4413,7 @@ RefRGBA32Next	dbra	d5,RefRGBA32Loop
 RefPlainCopy	tst.w	MMURefresh		;MMU-Refresh?
 		beq	RefPlainAll
 
-		JSRSELF	FlushMMU
+		jsr	RefFlush
 
 		move.l	vScrnBase(a5),a3	;a3: Zeiger in Mac-Speicher
 		move.l	Plane1Base,a4		;a4: Zeiger in Amiga-Speicher
@@ -4429,7 +4502,7 @@ WinColRefProc	addq.b	#1,BoxPass
 		tst.l	vRefPageTable(a5)
 		beq	WCFull
 
-		JSRSELF	FlushMMU
+		jsr	RefFlush
 		move.l	vRefPageTable(a5),a4
 		moveq	#0,d4			;d4: Seite
 		moveq	#-1,d5			;d5: erste Seite des Laufs (-1: keiner)

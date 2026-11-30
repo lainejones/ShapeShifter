@@ -181,6 +181,7 @@ CATCOMP_NUMBERS	= 1
 		XDEF	HasMMU
 		XDEF	HasFPU
 		XDEF	GetMMUPage
+		XREF	HasMMU30
 		XDEF	FlushMMU
 		XDEF	PageSize
 		XDEF	PageOffsetMask
@@ -415,6 +416,12 @@ Not68030
 		not.l	d0
 		move.l	d0,PageIndexMask
 
+		cmp.w	#3,CPUType	;68030: MMU-Refresh mit mmu.library oder
+		bne	Not30MMU	; eigener Tabelle (MacEmulMMU30.asm)
+		JSRSELF	InitMMU30
+		move.l	_ExecBase,a6
+		bra	NotMMU
+Not30MMU
 		cmp.w	#4,CPUType	;68040 vorhanden?
 		bne	NotMMU
 		lea	GetMMUProc,a5	;Ja, SRP und TC lesen
@@ -884,8 +891,10 @@ AdjSettings	cmp.w	#VTYPE_EGS,VideoType1	;EGS impliziert MouseDirect,
 		clr.w	UseAmigaMouse
 3$
 		tst.b	HasMMU			;Keine MMU? Dann auch kein ROM-Schreibschutz
-		bne	4$			; und kein MMU-Refresh
-		clr.w	ProtectROM
+		bne	4$			; und kein MMU-Refresh (den gibt es auch
+		clr.w	ProtectROM		; mit der MMU des 68030)
+		tst.b	HasMMU30
+		bne	4$
 		clr.w	MMURefresh
 4$
 		tst.b	Has68060		;68060? Dann kein ROM-Schreibschutz
@@ -1914,6 +1923,7 @@ ExitChipMem	JSRSELF	CloseNetwork
 		JSRSELF	CloseClipboard
 		JSRSELF CloseSCSI
 		JSRSELF CloseVideo
+		JSRSELF	ExitMMU30
 
 		move.l	EGSUserPort,d0
 		beq	ExitEGSPort
@@ -3008,7 +3018,13 @@ VBLNoCursor	tst.w	UseAmigaMouse
 		beq	VBLExit
 		tst.w	MMURefresh
 		beq	VBLExit
-		MACHINE	68040
+		tst.b	HasMMU30		;68030: der Befehl ist ein anderer
+		beq	2$
+		MACHINE	68030
+		pflusha
+		MACHINE	68020
+		rts
+2$		MACHINE	68040
 		pflusha
 		MACHINE	68020
 VBLExit		rts

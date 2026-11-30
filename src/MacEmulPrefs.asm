@@ -83,6 +83,7 @@ CATCOMP_NUMBERS	= 1
 		XREF	ROMSize
 		XREF	QuickStart
 		XREF	HasMMU
+		XREF	HasMMU30
 		XREF	Has68060
 		XREF	HasRealSCC
 
@@ -2461,10 +2462,12 @@ GhostGraphics	move.l	_GadToolsBase,a6
 		JSRLIB	GT_SetGadgetAttrsA
 
 ; Gemeinsame Einstellungen
-6$		lea	DisableTags,a3		;MMURefresh nur, wenn MMU vorhanden
+6$		lea	EnableTags,a3		;MMURefresh nur, wenn MMU vorhanden
 		tst.b	HasMMU
-		beq	7$
-		lea	EnableTags,a3
+		bne	7$
+		tst.b	HasMMU30
+		bne	7$
+		lea	DisableTags,a3
 7$		move.l	GDX_MMURefresh*4(a5),a0
 		move.l	GraphicsWnd,a1
 		sub.l	a2,a2
