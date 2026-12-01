@@ -373,8 +373,6 @@ Kickstart 3.2.3, Mac OS 8.1, 640x480):
 - 68020 and 68040 processors on real hardware (tested in WinUAE only), the
   68EC020 with its 24-bit address space, OCS screens, the DraCo.
 - CD music on real hardware.
-- AGA screens whose width is not a multiple of 64 (800x600, for one) together
-  with MMU refresh or with depth switching. Without those two they work.
 - Drivers that know TD64 but are not New Style Devices. The 64-bit commands
   were tested with New Style Devices only: in WinUAE, and on a real Amiga 4000
   with a 32 GB CompactFlash card on the built-in IDE port (Mac disks of 1.9,
@@ -404,6 +402,10 @@ Kickstart 3.2.3, Mac OS 8.1, 640x480):
   two Mac sessions; large drawers and many files are not tested yet.
 
 **Seen**
+- On an AGA screen whose width is not a multiple of 64 (720 or 800, for one)
+  depth switching offers only the depth the screen was opened in: the Mac's
+  Monitors control panel lists one entry. MMU refresh works on such screens
+  (tested on an Amiga 1200 with 720x540 and 800x600 in 256 colours).
 - Mac OS 8.0 does not write past the first 4 GB of a Mac disk: a copy that
   would land there ends with error -127 and nothing is written. Mac OS 8.1
   does. Use Mac disks of up to 4 GB with Mac OS 8.0 and older.
