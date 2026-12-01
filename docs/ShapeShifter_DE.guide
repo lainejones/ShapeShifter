@@ -1,12 +1,12 @@
 @DATABASE "ShapeShifter"
 @AUTHOR "Christian Bauer"
 @(C) "1994-2001 Christian Bauer"
-@$VER: ShapeShifter_DE.guide 3.23 (30.11.26)
+@$VER: ShapeShifter_DE.guide 3.24 (30.11.26)
 
 @NODE MAIN "ShapeShifter Bedienungsanleitung"
 
                              @{b}The ShapeShifter@{ub}
-                               Version 3.23
+                               Version 3.24
                   (gebaut aus dem veröffentlichten 3.11-Quelltext)
                               @{" Was ist neu? " LINK WhatsNew}
 
@@ -250,7 +250,7 @@ steht, lässt er die Einstellung in Ruhe. Einzelheiten stehen im
                     kleiner ist flüssiger und kostet mehr Rechenzeit
  Schwarzer Rahmen   ein
  Immer refreshen    aus
- MMU-Refresh        Vorgaben: ein mit AGA und einer benutzbaren MMU
+ MMU-Refresh        Vorgaben: ein mit AGA und benutzter 68040/060-MMU
  Amiga-Mauszeiger   aus
 
 @{b}Datenträger@{ub}
@@ -1524,6 +1524,13 @@ betreibt (üblich unter Amiga OS 3.2 mit installierten MMU-Libraries) und
 wenn die MMU ausgeschaltet ist. Im zweiten Fall schaltet ShapeShifter die
 MMU mit einer eigenen Tabelle ein, solange der Macintosh läuft, und beim
 Beenden wieder aus. Ein 68EC030 hat keine MMU.
+
+Auf dem 68030 ist die Option neu und wird weder von "Vorgaben" noch beim
+ersten Start eingeschaltet. Auf einem echten Amiga 1200 (68030, AGA,
+Mac OS 8.1) blieb der Amiga damit stehen, als ein Menü geöffnet wurde; auf
+einem Amiga 2000 (68030, ECS, System 7.5) und in der Emulation lief sie.
+Probieren Sie sie mit einer Mac-Platte aus, von der Sie eine Kopie haben,
+und schalten Sie sie wieder aus, wenn der Macintosh hängt.
 
 Wenn Sie keine Grafikkarte besitzen, sollten Sie "Amiga Bitplanes" und 1
 Bit Farbtiefe einstellen, sonst "CyberGfx/P96"/"EGS"/"Extern" und 8 Bit
@@ -4131,6 +4138,10 @@ V3.11	25.Jan.2001
   - Bug beim Dateikopieren unter MacOS 8 Finder gefixt
   - 68060-Super-Bypass-Mode wegen eines CPU-Fehlers, der unter MacOS 8
     zu Tage tritt, abgeschaltet
+
+V3.24	30.Nov.2026
+  - "MMU-Refresh" auf dem 68030 wird von "Vorgaben" nicht mehr
+    eingeschaltet
 
 V3.23	30.Nov.2026
   - "MMU-Refresh" auf dem 68030, mit der mmu.library oder mit

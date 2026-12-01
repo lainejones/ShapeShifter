@@ -1,15 +1,15 @@
-# ShapeShifter 3.23
+# ShapeShifter 3.24
 
 ShapeShifter is Christian Bauer's Macintosh II emulator for the Amiga. It runs
 System 7 to Mac OS 8.1 as an ordinary AmigaOS task, with Mac code executing
 directly on the Amiga's 68020-68060.
 
 This repository starts from the ShapeShifter 3.11 source that Christian Bauer
-released under the ISC licence, and adds fixes and features. Version 3.23 is
+released under the ISC licence, and adds fixes and features. Version 3.24 is
 continued by Laine Jones. It is **not** Christian Bauer's release; please do not
 send him bug reports for it, report them here.
 
-**Status: 3.23, released 30 November 2026.** It has run on three real Amigas and in WinUAE. See
+**Status: 3.24, released 30 November 2026.** It has run on three real Amigas and in WinUAE. See
 [Tested](#tested) and [Known issues](#known-issues) before trusting it with anything you care about.
 
 ## What is new since 3.11
@@ -62,6 +62,20 @@ send him bug reports for it, report them here.
   start or reset skips it.
 - The Mac disk tools from the MacBrowse project: `MacBrowse`, `MacMount` and
   `L:MacHFS-Handler` read and write Mac disk images from the Amiga side.
+
+## New in 3.24
+
+- **Problem found in 3.23:** on a real Amiga 1200 (68030 with MMU,
+  mmu.library 47.11, AGA, Mac OS 8.1 in 256 colours at 640x480) the Amiga
+  froze with "MMU refresh" on when a menu was pulled down. The Mac had
+  started correctly, and faster (2624 ticks to the Finder against 3863
+  with the normal refresh). The cause is not known. The same test passes
+  in WinUAE, also with its 68030 data cache emulation, and the Amiga 2000
+  below passed with System 7.5 on ECS. With the normal refresh the same
+  Amiga 1200 runs 3.23 without trouble.
+- Because of that, "MMU refresh" on a 68030 is no longer switched on at a
+  first start or by "Defaults" (3.23 did that with AGA). It can still be
+  switched on by hand; settings that exist are not changed.
 
 ## New in 3.23
 
@@ -280,7 +294,7 @@ ShapeShifter drawer.
 
 ## Using it
 
-Unpack `ShapeShifter-3.23.lha` on the Amiga and double-click
+Unpack `ShapeShifter-3.24.lha` on the Amiga and double-click
 `Install_ShapeShifter`. The manual is `ShapeShifter.guide` (English) and
 `ShapeShifter_DE.guide` (German); start with **Quick start**. You need a Macintosh
 ROM file from a Mac you own and a Macintosh system to install; neither is part
@@ -294,7 +308,7 @@ The sources are 68k assembler in Latin-1. They build under Linux or WSL with
 
 ```
 ./build.sh          # out/ShapeShifter, out/ReserveLow, out/Catalogs
-python3 mkdist.py   # dist/ShapeShifter-3.23.lha
+python3 mkdist.py   # dist/ShapeShifter-3.24.lha
 ```
 
 `mkdist.py` takes the Mac disk tools from a checkout of
@@ -398,6 +412,9 @@ Kickstart 3.2.3, Mac OS 8.1, 640x480):
   two Mac sessions; large drawers and many files are not tested yet.
 
 **Seen**
+- "MMU refresh" on a 68030 froze one real Amiga 1200 (AGA, Mac OS 8.1 in 256
+  colours) when a Mac menu was pulled down; see "New in 3.24". The cause is
+  not known. The option is off by default on a 68030 since 3.24.
 - Mac OS 8.0 does not write past the first 4 GB of a Mac disk: a copy that
   would land there ends with error -127 and nothing is written. Mac OS 8.1
   does. Use Mac disks of up to 4 GB with Mac OS 8.0 and older.

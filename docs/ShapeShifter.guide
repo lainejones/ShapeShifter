@@ -1,12 +1,12 @@
 @DATABASE "ShapeShifter"
 @AUTHOR "Christian Bauer"
 @(C) "1994-1999 Christian Bauer"
-@$VER: ShapeShifter.guide 3.23 (30.11.26)
+@$VER: ShapeShifter.guide 3.24 (30.11.26)
 
 @NODE MAIN "ShapeShifter Manual"
 
                              @{b}The ShapeShifter@{ub}
-                               Version 3.23
+                               Version 3.24
                                @{" What's new? " LINK WhatsNew}
                   (built from the released 3.11 source)
 
@@ -234,7 +234,7 @@ leaves the setting alone. The details are in the @{"Reference" LINK Reference}.
                     lower is smoother and costs more time
  Black border       on
  Refresh always     off
- MMU refresh        Defaults: on with AGA and an MMU that can be used
+ MMU refresh        Defaults: on with AGA and a 68040/060 MMU in use
  Amiga mouse ptr    off
 
 @{b}Volumes/Disks@{ub}
@@ -1414,6 +1414,12 @@ usual setup of Amiga OS 3.2 with the MMU libraries installed), and when
 the MMU is switched off. In the second case ShapeShifter switches the MMU
 on with a table of its own while the Macintosh runs, and off again when
 you quit. A 68EC030 has no MMU.
+
+On the 68030 the option is new and is not switched on by "Defaults" or at
+the first start. On one real Amiga 1200 (68030, AGA, Mac OS 8.1) the
+Amiga froze with it when a menu was pulled down; on an Amiga 2000 (68030,
+ECS, System 7.5) and in emulation it worked. Try it with a Mac disk you
+have a copy of, and switch it off again if the Macintosh hangs.
 
 If you don't own a graphics card, you should select "Amiga bitplanes" and
 1 bit color depth, otherwise "CyberGfx/P96"/"EGS"/"External" and 8 bit
@@ -3862,6 +3868,9 @@ V3.11	25.Jan.2001
   - Fixed MacOS 8 Finder file copy bug
   - Disabled 68060 Super Bypass mode because of a CPU bug that is
     triggered by MacOS 8
+
+V3.24	30.Nov.2026
+  - "MMU refresh" on the 68030 is not switched on by "Defaults" any more
 
 V3.23	30.Nov.2026
   - "MMU refresh" on the 68030, with mmu.library or with the MMU off

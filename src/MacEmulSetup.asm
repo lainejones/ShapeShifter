@@ -41,7 +41,6 @@ CATCOMP_NUMBERS	= 1
 		XREF	QuickStart
 		XREF	Has68060
 		XREF	HasMMU
-		XREF	HasMMU30
 		XREF	OptNoCopyBack
 		XREF	RequestFile		;MacEmulPrefs
 
@@ -388,11 +387,9 @@ ChooseDefaults	movem.l	d2-d7/a2-a6,-(sp)
 		btst	#AFB_68040,AttnFlags+1(a0)
 		beq	40$
 		move.w	#2,RefreshRate
-40$		tst.b	HasMMU
-		bne	43$
-		tst.b	HasMMU30		;(68030: mmu.library or an own table)
-		beq	41$
-43$		move.w	#-1,MMURefresh
+40$		tst.b	HasMMU			;(not on a 68030 by itself: one real
+		beq	41$			; 68030 with AGA hung with it)
+		move.w	#-1,MMURefresh
 		st	SetupMMURef
 41$		move.l	d3,d0
 		bsr	NativeMode		;The screen mode of the Workbench's monitor
