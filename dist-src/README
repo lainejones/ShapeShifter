@@ -121,13 +121,6 @@ Not tested, so expect surprises and please report them:
  - A cold start of ReserveLow under Kickstart 3.1 on real hardware.
 
 Seen:
- - "MMU refresh" on a 68030 (new in 3.23): on one real Amiga 1200
-   (68030, AGA, Mac OS 8.1 in 256 colours) the Amiga froze with it when
-   a Mac menu was pulled down. The cause is not known; an Amiga 2000
-   (68030, ECS, System 7.5) and WinUAE ran it without trouble. Since
-   3.24 the option is no longer switched on by "Defaults" or at the
-   first start on a 68030. If you switch it on, try it with a Mac disk
-   you have a copy of.
  - Mac OS 8.0 does not write past the first 4 GB of a Mac disk: a copy
    that would land there ends with error -127 and nothing is written.
    Mac OS 8.1 does. Use Mac disks of up to 4 GB with Mac OS 8.0 and

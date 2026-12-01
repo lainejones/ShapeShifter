@@ -1415,11 +1415,8 @@ the MMU is switched off. In the second case ShapeShifter switches the MMU
 on with a table of its own while the Macintosh runs, and off again when
 you quit. A 68EC030 has no MMU.
 
-On the 68030 the option is new and is not switched on by "Defaults" or at
-the first start. On one real Amiga 1200 (68030, AGA, Mac OS 8.1) the
-Amiga froze with it when a menu was pulled down; on an Amiga 2000 (68030,
-ECS, System 7.5) and in emulation it worked. Try it with a Mac disk you
-have a copy of, and switch it off again if the Macintosh hangs.
+On the 68030 the option is not switched on by "Defaults" or at the first
+start; switch it on by hand.
 
 If you don't own a graphics card, you should select "Amiga bitplanes" and
 1 bit color depth, otherwise "CyberGfx/P96"/"EGS"/"External" and 8 bit
