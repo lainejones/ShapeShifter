@@ -1,12 +1,12 @@
 @DATABASE "ShapeShifter"
 @AUTHOR "Christian Bauer"
 @(C) "1994-2001 Christian Bauer"
-@$VER: ShapeShifter_DE.guide 3.24 (30.11.26)
+@$VER: ShapeShifter_DE.guide 3.25 (01.12.26)
 
 @NODE MAIN "ShapeShifter Bedienungsanleitung"
 
                              @{b}The ShapeShifter@{ub}
-                               Version 3.24
+                               Version 3.25
                   (gebaut aus dem veröffentlichten 3.11-Quelltext)
                               @{" Was ist neu? " LINK WhatsNew}
 
@@ -4134,6 +4134,13 @@ V3.11	25.Jan.2001
   - Bug beim Dateikopieren unter MacOS 8 Finder gefixt
   - 68060-Super-Bypass-Mode wegen eines CPU-Fehlers, der unter MacOS 8
     zu Tage tritt, abgeschaltet
+
+V3.25	01.Dez.2026
+  - Sync-Schublade: MacBrowse 1.3. Ein Dateiname, der mit einem
+    Leerzeichen beginnt, lässt unveränderte Dateien nicht mehr als
+    "Name (Mac)" zurückkommen, und eine Kopie "Name (Mac)" wird beim
+    nächsten Abgleich nicht mehr für das Original gehalten (das konnte
+    das Original löschen)
 
 V3.24	30.Nov.2026
   - "MMU-Refresh" auf dem 68030 wird von "Vorgaben" nicht mehr

@@ -1,12 +1,12 @@
 @DATABASE "ShapeShifter"
 @AUTHOR "Christian Bauer"
 @(C) "1994-1999 Christian Bauer"
-@$VER: ShapeShifter.guide 3.24 (30.11.26)
+@$VER: ShapeShifter.guide 3.25 (01.12.26)
 
 @NODE MAIN "ShapeShifter Manual"
 
                              @{b}The ShapeShifter@{ub}
-                               Version 3.24
+                               Version 3.25
                                @{" What's new? " LINK WhatsNew}
                   (built from the released 3.11 source)
 
@@ -3865,6 +3865,12 @@ V3.11	25.Jan.2001
   - Fixed MacOS 8 Finder file copy bug
   - Disabled 68060 Super Bypass mode because of a CPU bug that is
     triggered by MacOS 8
+
+V3.25	01.Dec.2026
+  - Synced drawer: MacBrowse 1.3. A file name that begins with a space
+    no longer makes unchanged files come back as "name (Mac)", and a
+    "name (Mac)" copy is no longer taken for the original at the next
+    sync (that could delete the original)
 
 V3.24	30.Nov.2026
   - "MMU refresh" on the 68030 is not switched on by "Defaults" any more

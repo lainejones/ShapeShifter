@@ -1,14 +1,14 @@
 VERSION		EQU	3
-REVISION	EQU	24
+REVISION	EQU	25
 DATE	MACRO
-		dc.b	'30.11.26'
+		dc.b	'01.12.26'
 	ENDM
 VERS	MACRO
-		dc.b	'ShapeShifter 3.24'
+		dc.b	'ShapeShifter 3.25'
 	ENDM
 VSTRING	MACRO
-		dc.b	'ShapeShifter 3.24 (30.11.26)',13,10,0
+		dc.b	'ShapeShifter 3.25 (01.12.26)',13,10,0
 	ENDM
 VERSTAG	MACRO
-		dc.b	0,'$VER: ShapeShifter 3.24 (30.11.26)',0
+		dc.b	0,'$VER: ShapeShifter 3.25 (01.12.26)',0
 	ENDM

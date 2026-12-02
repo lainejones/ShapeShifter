@@ -1,15 +1,15 @@
-# ShapeShifter 3.24
+# ShapeShifter 3.25
 
 ShapeShifter is Christian Bauer's Macintosh II emulator for the Amiga. It runs
 System 7 to Mac OS 8.1 as an ordinary AmigaOS task, with Mac code executing
 directly on the Amiga's 68020-68060.
 
 This repository starts from the ShapeShifter 3.11 source that Christian Bauer
-released under the ISC licence, and adds fixes and features. Version 3.24 is
+released under the ISC licence, and adds fixes and features. Version 3.25 is
 continued by Laine Jones. It is **not** Christian Bauer's release; please do not
 send him bug reports for it, report them here.
 
-**Status: 3.24, released 30 November 2026.** It has run on three real Amigas and in WinUAE. See
+**Status: 3.25, released 1 December 2026.** It has run on three real Amigas and in WinUAE. See
 [Tested](#tested) and [Known issues](#known-issues) before trusting it with anything you care about.
 
 ## What is new since 3.11
@@ -62,6 +62,18 @@ send him bug reports for it, report them here.
   start or reset skips it.
 - The Mac disk tools from the MacBrowse project: `MacBrowse`, `MacMount` and
   `L:MacHFS-Handler` read and write Mac disk images from the Amiga side.
+
+## New in 3.25
+
+- **Synced drawer, MacBrowse 1.3:** two faults found with a large drawer and
+  fixed. A file whose name begins with a space upset the list of what was
+  synced, and every file listed after it came back as an unchanged
+  "name (Mac)" copy. And a "name (Mac)" conflict copy was taken for the
+  Mac's file of the original name at the next sync, which could overwrite
+  the copy and delete the original.
+- Tested in WinUAE: a 68EC020 with 24-bit addressing and the OCS chipset.
+  Tested on an Amiga 1200: AGA screens 720 and 800 wide with MMU refresh,
+  and switching the colour depth from the Mac at 640x480.
 
 ## New in 3.24
 
@@ -245,7 +257,7 @@ ShapeShifter drawer.
   files are put on that disk; after the Mac has shut down, new and changed
   files come back to the drawer and what was deleted on the Mac is deleted
   there. Details and limits are under "Using it" below.
-- The Mac disk tools are MacBrowse 1.2, which does the syncing (`SYNCIN`,
+- The Mac disk tools are MacBrowse 1.3, which does the syncing (`SYNCIN`,
   `SYNCOUT`) and can create an empty Mac disk image (`CREATE`).
 
 ## New in beta 3
@@ -286,7 +298,7 @@ ShapeShifter drawer.
 
 ## Using it
 
-Unpack `ShapeShifter-3.24.lha` on the Amiga and double-click
+Unpack `ShapeShifter-3.25.lha` on the Amiga and double-click
 `Install_ShapeShifter`. The manual is `ShapeShifter.guide` (English) and
 `ShapeShifter_DE.guide` (German); start with **Quick start**. You need a Macintosh
 ROM file from a Mac you own and a Macintosh system to install; neither is part
@@ -300,7 +312,7 @@ The sources are 68k assembler in Latin-1. They build under Linux or WSL with
 
 ```
 ./build.sh          # out/ShapeShifter, out/ReserveLow, out/Catalogs
-python3 mkdist.py   # dist/ShapeShifter-3.24.lha
+python3 mkdist.py   # dist/ShapeShifter-3.25.lha
 ```
 
 `mkdist.py` takes the Mac disk tools from a checkout of
@@ -323,6 +335,8 @@ the built-in HFS formatter (`src/MacEmulHFS.asm`).
 | WinUAE A4000 68060, Kickstart 3.2.3 | Mac OS 8.0 and 8.1 |
 | WinUAE A1200 68040 with MMU and FPU, Kickstart 3.1 | Mac OS 8.1 |
 | WinUAE A1200 68020 (no FPU, no MMU), Kickstart 3.1 | System 7.5 |
+| WinUAE A1200 68EC020 (24-bit addressing, 8 MB Zorro II memory), Kickstart 3.2.3 | System 7.5 with 4 MB, 256 colours |
+| WinUAE A2000 68030 with the OCS chipset, Kickstart 3.2.3 | System 7.5 in 2 and 16 colours |
 | WinUAE A4000 68060, Kickstart 3.2.3, RTG card with PrismRTG and with Picasso96 3.6.2 | Mac OS 8.1 through the external video drivers MuEVD 47.2 and CardTrickEVD 1.2 |
 
 **External video drivers.** MuEVD 47.2 and CardTrickEVD 1.2 (with its patch
@@ -370,8 +384,8 @@ Kickstart 3.2.3, Mac OS 8.1, 640x480):
 ## Known issues
 
 **Not tested**
-- 68020 and 68040 processors on real hardware (tested in WinUAE only), the
-  68EC020 with its 24-bit address space, OCS screens, the DraCo.
+- 68020 and 68040 processors, the 68EC020 with its 24-bit address space and
+  OCS screens on real hardware (all tested in WinUAE only), the DraCo.
 - CD music on real hardware.
 - Drivers that know TD64 but are not New Style Devices. The 64-bit commands
   were tested with New Style Devices only: in WinUAE, and on a real Amiga 4000
@@ -398,8 +412,18 @@ Kickstart 3.2.3, Mac OS 8.1, 640x480):
 - The disk is the file `SyncedDrawer.hfv` beside ShapeShifter and uses one of
   the four file disk places; one has to be empty. It needs `MacBrowse` in the
   `MacDiskTools` drawer beside ShapeShifter, or in the command path.
-- Tested on an Amiga 4000 with Mac OS 8.1 and a small drawer, both ways, over
-  two Mac sessions; large drawers and many files are not tested yet.
+- Tested on an Amiga 4000 with Mac OS 8.1: a small drawer both ways over two
+  Mac sessions, and a drawer of 4,509 files in 470 drawers (508 MB): 13
+  minutes to put it on the Mac disk, a folder of 324 files duplicated on the
+  Mac came back complete.
+- A drawer can hold about 4,000 files and drawers together: the catalog of
+  the Mac disk that MacBrowse makes has a fixed size. Beyond that the start
+  stops with a message.
+- With MacBrowse 1.2 (the one in 3.20 to 3.24) two things went wrong; both
+  are fixed in 3.25 (see "New in 3.25"): a file whose name begins with a
+  space made unchanged files come back a second time as "name (Mac)"; and
+  after a file was changed on both sides, the next start and shut down could
+  overwrite the "name (Mac)" copy and delete the file itself.
 
 **Seen**
 - On an AGA screen whose width is not a multiple of 64 (720 or 800, for one)
