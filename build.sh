@@ -3,7 +3,7 @@
 set -e
 export PATH=/opt/amiga/bin:$PATH
 mkdir -p build out
-MODS="MacEmul MacEmulPatches MacEmulADD MacEmulAFD MacEmulClip MacEmulNet MacEmulPrefs MacEmulSCSI MacEmulSERD MacEmulSlot MacEmulSound MacEmulVideo MacEmulTabs MacEmulCheck MacEmulPRam MacEmulHelp MacEmulLoc MacEmulSetup MacEmulHFS MacEmulShare MacEmulMMU30"
+MODS="MacEmul MacEmulPatches MacEmulADD MacEmulAFD MacEmulClip MacEmulNet MacEmulPrefs MacEmulSCSI MacEmulSERD MacEmulSlot MacEmulSound MacEmulVideo MacEmulTabs MacEmulCheck MacEmulPRam MacEmulHelp MacEmulLoc MacEmulSetup MacEmulHFS MacEmulShare MacEmulMMU30 MacEmulExtFS"
 # MacEmulTCP.asm (unfinished MacTCP emulation of 3.11) is not part of the build.
 # Strings: the MSG_ numbers, GetString with the built-in English text, and the
 # catalogs, all from src/Catalogs (tools/catcomp.py replaces CatComp)
@@ -19,11 +19,15 @@ done
 # MacEmulSERD was assembled without optimisation (ShapeShifter-Startup: "Keine PEA-Optimierung!").
 # MacEmulVideo patches instruction displacements at run time (m8a/m8b/madd), so its
 # encodings must be exactly what is written, not what the optimiser prefers.
-for m in $MODS; do case $m in MacEmulSERD|MacEmulVideo) ./asm.sh $m.asm -no-opt;; *) ./asm.sh $m.asm;; esac; done
+for m in $MODS; do case $m in MacEmulSERD|MacEmulVideo) ./asm.sh $m.asm -no-opt;; MacEmulExtFS) ./asm.sh $m.asm -nowarn=62;; *) ./asm.sh $m.asm;; esac; done
 ./asm.sh MacEmulGUI.s
+# Live folder (ExtFS): the two C modules. Arguments on the stack, result in d0,
+# d2-d7/a2-a6 kept: what the stubs in MacEmulExtFS.asm expect (written for vbcc).
+CFLAGS="-m68020 -O2 -noixemul -Uamiga -fno-strict-aliasing -fomit-frame-pointer -fno-builtin -fno-auto-inc-dec -fno-tree-loop-distribute-patterns -Wall -Wno-pointer-sign -Isrc/extfs"
+for c in extfs_mac extfs_dos; do m68k-amigaos-gcc $CFLAGS $EXTFS_DEFS -c -o build/$c.o src/extfs/$c.c; done
 OBJS="build/startup.o"
 for m in $MODS; do OBJS="$OBJS build/$m.o"; done
-OBJS="$OBJS build/MacEmulGUI.o build/Strings.o src/Boopsi.o"
+OBJS="$OBJS build/MacEmulGUI.o build/Strings.o src/Boopsi.o build/extfs_mac.o build/extfs_dos.o"
 # unresolved names -> linker definitions (library offsets, hardware addresses)
 for o in $OBJS; do m68k-amigaos-nm $o; done > build/syms.txt
 awk '$1=="U"{print $2}' build/syms.txt | sort -u > build/undef.txt

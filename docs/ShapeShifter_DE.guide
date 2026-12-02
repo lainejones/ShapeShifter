@@ -1,12 +1,12 @@
 @DATABASE "ShapeShifter"
 @AUTHOR "Christian Bauer"
 @(C) "1994-2001 Christian Bauer"
-@$VER: ShapeShifter_DE.guide 3.25 (01.12.26)
+@$VER: ShapeShifter_DE.guide 3.26 (02.12.26)
 
 @NODE MAIN "ShapeShifter Bedienungsanleitung"
 
                              @{b}The ShapeShifter@{ub}
-                               Version 3.25
+                               Version 3.26
                   (gebaut aus dem veröffentlichten 3.11-Quelltext)
                               @{" Was ist neu? " LINK WhatsNew}
 
@@ -1024,6 +1024,13 @@ RMBDOUBLE - die rechte Maustaste macht auf dem Mac einen Doppelklick.
 
 RMBCONTROL - die rechte Maustaste ist die Control-Taste des Mac: gedrückt
   halten und links klicken öffnet ein Kontextmenü (Mac OS 8)
+
+LIVEDRAWER - die Sync-Schublade der Einstellungen ist eine Live-Platte:
+  der Mac arbeitet in der Schublade selbst, es wird nichts kopiert
+  (System 7.5 oder neuer)
+
+AMIGAFOLDER=<Schublade> - diese AmigaDOS-Schublade ist eine Live-Platte
+  des Mac, gleich was in den Einstellungen steht (nur als Argument)
 
 Alle diese Optionen außer FILE und QUICKSTART lassen sich auch auf der
 Seite @{"CPU" LINK RefCPU} des Einstellungsfensters setzen, die sie mit den
@@ -3673,6 +3680,28 @@ die Control-Taste des Mac statt der Wahltaste. In Mac OS 8 öffnet sie,
 gedrückt gehalten, beim Klick mit der linken Taste das Kontextmenü. Ist
 auch die Doppelklick-Option an, gilt diese.
 
+@{b}Sync-Schublade ist eine Live-Platte (LIVEDRAWER):@{ub} die unter
+"Sync-Schublade" auf der Seite Laufwerke genannte Schublade wird nicht auf
+eine Mac-Platte kopiert; der Mac bekommt die Schublade selbst als Platte
+und arbeitet direkt darin. Eine auf dem Mac gesicherte Datei liegt sofort
+in der Schublade, und eine Datei, die Sie auf dem Amiga hineinlegen, ist
+da, sobald der Mac das nächste Mal nachsieht (den Ordner neu öffnen).
+Beim Start muss nichts kopiert werden, die Zahl der Dateien ist nicht
+begrenzt, und MacBrowse wird nicht gebraucht.
+
+Nötig ist System 7.5 oder neuer auf dem Mac; mit einem älteren System
+erscheint die Platte einfach nicht. Die Platte heißt wie die Schublade.
+Resource Forks und Finder-Informationen des Mac liegen in zwei Schubladen
+".rsrc" und ".finf" in jeder Schublade; lassen Sie sie dort und
+verschieben oder löschen Sie sie zusammen mit ihren Dateien. Namen, die
+mit "." beginnen, sieht der Mac nicht. Der Finder legt ein paar eigene
+Dateien in die Schublade ("Desktop", "DesktopPrinters DB"). Aliase auf
+Dateien der Platte überleben das Ende der Mac-Sitzung nicht.
+
+Die Live-Platte ist neu in 3.26 und wurde von Jens Weichert für sein
+ShapeShifter 3.12 geschrieben. Behalten Sie eine Kopie einer Schublade,
+die Ihnen wichtig ist.
+
 @ENDNODE
 
 
@@ -4134,6 +4163,15 @@ V3.11	25.Jan.2001
   - Bug beim Dateikopieren unter MacOS 8 Finder gefixt
   - 68060-Super-Bypass-Mode wegen eines CPU-Fehlers, der unter MacOS 8
     zu Tage tritt, abgeschaltet
+
+V3.26	02.Dez.2026
+  - Neue Option "Sync-Schublade ist eine Live-Platte" (LIVEDRAWER) und
+    das Argument AMIGAFOLDER: eine AmigaDOS-Schublade als Mac-Platte,
+    in der der Mac direkt arbeitet (geschrieben von Jens Weichert für
+    sein ShapeShifter 3.12)
+  - "Neustart" auf dem Mac geht wieder: die FileDisks der Einstellungen
+    werden wieder geöffnet (seit 3.20 fand der neu gestartete Mac keine
+    Platte)
 
 V3.25	01.Dez.2026
   - Sync-Schublade: MacBrowse 1.3. Ein Dateiname, der mit einem

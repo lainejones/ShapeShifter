@@ -124,6 +124,11 @@ CATCOMP_NUMBERS	= 1
 		XDEF	OptRMBControl
 		XDEF	RMBControl
 		XDEF	SharedDrawer
+		XDEF	ExtFolderArg		;MacEmulExtFS.asm
+		XDEF	OptLiveDrawer
+		XDEF	LiveDrawer
+		XDEF	_MacToIso		;extfs_mac.c
+		XDEF	_IsoToMac
 		XDEF	OptAdvanced
 		XDEF	DepthSwitch
 		XDEF	EnforcerCompat
@@ -550,7 +555,15 @@ FromCLI		move.l	_DOSBase,a6
 2$		move.b	(a0)+,(a1)+
 		dbeq	d0,2$
 
-1$		JSRLIB	FreeArgs
+1$		move.l	ExtFolderArgPtr,d0 ;Live folder (ExtFS): copy the name
+		beq	3$
+		move.l	d0,a0
+		lea	ExtFolderArg,a1
+		move.w	#254,d0
+4$		move.b	(a0)+,(a1)+
+		dbeq	d0,4$
+
+3$		JSRLIB	FreeArgs
 		bra	ArgsDone
 
 ; Von der Workbench gestartet, ToolTypes lesen
@@ -654,6 +667,14 @@ FromWB		move.l	_IconBase,a6
 		move.l	#-1,RMBControl
 
 14$		move.l	a2,a0
+		move.l	do_ToolTypes(a0),a0
+		lea	LiveToolType,a1
+		JSRLIB	FindToolType
+		tst.l	d0
+		beq	15$
+		move.l	#-1,LiveDrawer
+
+15$		move.l	a2,a0
 		JSRLIB	FreeDiskObject
 
 ; Und erstes Icon als Prefs laden
@@ -877,6 +898,7 @@ CheckBeforeStart JSRSELF	CheckStart
 		tst.l	d0
 		bmi	Exit
 		bne	DoTheSettings
+		JSRSELF	StartExtFS		;live folder: start the helper process
 
 AdjSettings	cmp.w	#VTYPE_EGS,VideoType1	;EGS impliziert MouseDirect,
 		bne	1$			; da kein DELTAMOVE im EGS
@@ -1908,6 +1930,7 @@ ExitTimer	tst.b	VBLIntInstalled
 ExitVBLInt	JSRSELF	StopPRamSaver
 		JSRSELF DeleteDiskTask
 		JSRSELF CloseFileDisks
+		JSRSELF	StopExtFS		;live folder: end the helper process
 		JSRSELF	SharedSyncOut		;what changed on the Mac goes back to the drawer
 
 		move.l	ChipFakeBase,d0
@@ -3470,7 +3493,7 @@ ROMName		dc.b	"PROGDIR:ShapeShifter ROM",0
 PRamName	dc.b	"PROGDIR:ShapeShifter PRAM",0
 PrefsDefName	dc.b	"PROGDIR:ShapeShifter Prefs",0
 
-Template	dc.b	"FILE=PREFSFILE,QUICK=QUICKSTART/S,ENFORCER/S,DEBUG/S,NOCOPYBACK/S,720KKLUDGE/S,REMAP8K/S,MACTCPEMUL/S,USKEYMAP/S,NOQDACCEL/S,DEPTHSWITCH/S,RMBDOUBLE/S,RMBCONTROL/S",0
+Template	dc.b	"FILE=PREFSFILE,QUICK=QUICKSTART/S,ENFORCER/S,DEBUG/S,NOCOPYBACK/S,720KKLUDGE/S,REMAP8K/S,MACTCPEMUL/S,USKEYMAP/S,NOQDACCEL/S,DEPTHSWITCH/S,RMBDOUBLE/S,RMBCONTROL/S,LIVEDRAWER/S,AMIGAFOLDER/K",0
 QuickToolType	dc.b	"QUICKSTART",0
 EnforcToolType	dc.b	"ENFORCER",0
 DebugToolType	dc.b	"DEBUG",0
@@ -3482,6 +3505,7 @@ NoQDAccelToolType dc.b	"NOQDACCEL",0
 DepthSwToolType	dc.b	"DEPTHSWITCH",0
 RMBDblToolType	dc.b	"RMBDOUBLE",0
 RMBCtlToolType	dc.b	"RMBCONTROL",0
+LiveToolType	dc.b	"LIVEDRAWER",0
 
 VBLName		dc.b	"ShapeShifter VBlank Int",0
 WinIntName	dc.b	"ShapeShifter Window Int",0
@@ -3500,6 +3524,7 @@ VersionID	VERSTAG
 *
 
 ; Tabelle zur Konvertierung von Mac-ASCII nach ISOLatin1
+_MacToIso
 MacToIso	dc.b	"ƒ≈«…—÷‹·"	;128
 		dc.b	"‡‚‰„ÂÁÈË"	;136
 		dc.b	"ÍÎÌÏÓÔÒÛ"	;144
@@ -3518,6 +3543,7 @@ MacToIso	dc.b	"ƒ≈«…—÷‹·"	;128
 		dc.b	"Ø ∑∞∏",34,"∏ "	;248 249: breve, 250: dotaccent, 253: hungarumlaut, 254: ogonek, 255: caron
 
 ; Tabelle zur Konvertierung von ISOLatin1 nach Mac-ASCII
+_IsoToMac
 IsoToMac	dc.b	"        "	;128
 		dc.b	"        "	;136
 		dc.b	"        "	;144
@@ -3631,6 +3657,7 @@ StartOptTab	dc.l	NoCopyBack,OptNoCopyBack
 		dc.l	DepthSwitch,OptDepthSwitch
 		dc.l	RMBDouble,OptRMBDouble
 		dc.l	RMBControl,OptRMBControl
+		dc.l	LiveDrawer,OptLiveDrawer
 		dc.l	0
 
 ; The 80-byte name fields of the settings (terminated after a load)
@@ -3821,6 +3848,9 @@ NoQDAccel	ds.l	1
 DepthSwitch	ds.l	1	;#0: Farbtiefe auf dem Mac waehlbar (DEPTHSWITCH)
 RMBDouble	ds.l	1	;#0: right mouse button = left double-click (RMBDOUBLE)
 RMBControl	ds.l	1	;#0: right mouse button = Control key (RMBCONTROL); RMBDOUBLE goes first
+LiveDrawer	ds.l	1	;#0: the synced drawer is a live Mac volume (LIVEDRAWER, MacEmulExtFS.asm)
+ExtFolderArgPtr	ds.l	1	;AMIGAFOLDER: an AmigaDOS drawer as a live Mac volume, whatever the settings say
+ExtFolderArg	ds.b	256	;its name (last byte stays 0)
 
 ROMBase		ds.l	1	;ROM-Start
 ROMSize		ds.l	1	;ROM-Grˆﬂe
@@ -4003,6 +4033,7 @@ OptAdvanced	ds.w	1	;#0: settings window shows every page (else the four everyday
 SharedDrawer	ds.b	80	;Synced drawer: an AmigaDOS drawer the Mac gets as a disk (MacEmulShare.asm)
 OptRMBDouble	ds.w	1	;#0: RMBDOUBLE
 OptRMBControl	ds.w	1	;#0: RMBCONTROL
+OptLiveDrawer	ds.w	1	;#0: LIVEDRAWER
 EmulPrefsEnd
 
 		END

@@ -1,15 +1,15 @@
-# ShapeShifter 3.25
+# ShapeShifter 3.26
 
 ShapeShifter is Christian Bauer's Macintosh II emulator for the Amiga. It runs
 System 7 to Mac OS 8.1 as an ordinary AmigaOS task, with Mac code executing
 directly on the Amiga's 68020-68060.
 
 This repository starts from the ShapeShifter 3.11 source that Christian Bauer
-released under the ISC licence, and adds fixes and features. Version 3.25 is
+released under the ISC licence, and adds fixes and features. Version 3.26 is
 continued by Laine Jones. It is **not** Christian Bauer's release; please do not
 send him bug reports for it, report them here.
 
-**Status: 3.25, released 1 December 2026.** It has run on three real Amigas and in WinUAE. See
+**Status: 3.26, released 2 December 2026.** It has run on three real Amigas and in WinUAE. See
 [Tested](#tested) and [Known issues](#known-issues) before trusting it with anything you care about.
 
 ## What is new since 3.11
@@ -62,6 +62,48 @@ send him bug reports for it, report them here.
   start or reset skips it.
 - The Mac disk tools from the MacBrowse project: `MacBrowse`, `MacMount` and
   `L:MacHFS-Handler` read and write Mac disk images from the Amiga side.
+
+## New in 3.26
+
+- **Live disk.** With the new option "Synced drawer is a live disk"
+  (`LIVEDRAWER`, on the CPU page) the synced drawer is not copied to a Mac
+  disk image: the Mac gets the drawer itself as a disk and works in it
+  directly. A file saved on the Mac is in the drawer at once, a file put
+  there on the Amiga shows up when the Mac next looks. Nothing is copied at
+  the start, there is no limit on the number of files, and MacBrowse is not
+  needed. `AMIGAFOLDER=<drawer>` as a start argument does the same for any
+  drawer. It needs System 7.5 or newer (it is a file system for Apple's File
+  System Manager). Resource forks and Finder information are kept in drawers
+  `.rsrc` and `.finf` inside each drawer, the way Basilisk II does it.
+- This part was written by Jens Weichert for his ShapeShifter 3.12 and is
+  used here with his permission under the same ISC licence
+  (`src/MacEmulExtFS.asm`, `src/extfs/`). Added here: the setting, a clean
+  start after the Mac was restarted, and closing files the Mac left open.
+- Tested: System 7.5.3 and Mac OS 8.1 in WinUAE (read, write, copies
+  compared byte for byte, an application copied with its resource fork,
+  SimpleText opening and saving a file, names with umlauts, a CD image beside
+  it, Shut Down), and Mac OS 8.1 on a real Amiga 1200, Amiga 2000 (both
+  68030) and Amiga 4000 (68060): a file added on the Amiga while the Mac ran
+  appeared on the Mac, copies made on the Mac were identical in the drawer.
+  On the Amiga 4000 a drawer of 4,964 items was ready about a minute after
+  the start (the synced drawer needs 13 minutes to copy it), the Mac counted
+  the same items and bytes as the Amiga, and a folder of 331 files copied on
+  the Mac was complete. Not tested: long sessions, games, System 7.5 on real
+  hardware, the live disk together with a synced-drawer image.
+- Good to know: every file the Mac's Finder copies gets a small file in
+  `.finf` and an empty one in `.rsrc`; the Finder's own "Desktop" and
+  "DesktopPrinters DB" files appear in the drawer; Amiga icons (`.info`)
+  show on the Mac as plain files; names longer than 31 characters are cut
+  on the Mac.
+- **"Restart" works again.** Since file disks can be ejected (3.20), the
+  Mac's "Restart" did not come back to the desktop: on its way down the Mac
+  ejects its disks, an eject closes the image file, and the restarted Mac
+  found no disk (the disk icon with the question mark). The file disks of
+  the settings are now opened again when the Mac restarts. An image that was
+  put in by hand while the Mac ran is not: put it in again. Tested with
+  System 7.5 and Mac OS 8.1 in WinUAE and with Mac OS 8.1 on an Amiga 1200,
+  also with the live disk, which is set up again after the restart. In 3.20
+  to 3.25 use Shut Down and start again.
 
 ## New in 3.25
 
@@ -298,7 +340,7 @@ ShapeShifter drawer.
 
 ## Using it
 
-Unpack `ShapeShifter-3.25.lha` on the Amiga and double-click
+Unpack `ShapeShifter-3.26.lha` on the Amiga and double-click
 `Install_ShapeShifter`. The manual is `ShapeShifter.guide` (English) and
 `ShapeShifter_DE.guide` (German); start with **Quick start**. You need a Macintosh
 ROM file from a Mac you own and a Macintosh system to install; neither is part
@@ -312,7 +354,7 @@ The sources are 68k assembler in Latin-1. They build under Linux or WSL with
 
 ```
 ./build.sh          # out/ShapeShifter, out/ReserveLow, out/Catalogs
-python3 mkdist.py   # dist/ShapeShifter-3.25.lha
+python3 mkdist.py   # dist/ShapeShifter-3.26.lha
 ```
 
 `mkdist.py` takes the Mac disk tools from a checkout of

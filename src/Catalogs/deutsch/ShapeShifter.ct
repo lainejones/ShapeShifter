@@ -11,7 +11,7 @@ MSG_ABOUT_REQ
 ShapeShifter V%d.%d\n\
 ©1993-2001 by\n\
 Christian Bauer\n\n\
-Version 3.25 wird von\n\
+Version 3.26 wird von\n\
 Laine Jones\n\
 aus dem veröffentlichten Quelltext von 3.11 weitergeführt.\n\n\
 Freely distributable.
@@ -1113,4 +1113,12 @@ Rechte Maustaste ist Control (RMBCONTROL)
 MSG_HELP_RMBCTL
 Rechte Maustaste: die Control-Taste, für Kontextmenüs (Mac OS 8)
 ; Right mouse button: the Control key, for contextual menus (Mac OS 8)
+;
+MSG_CPUOPT11_GAD
+Sync-Schublade ist eine Live-Platte (LIVEDRAWER)
+; Synced drawer is a live disk (LIVEDRAWER)
+;
+MSG_HELP_LIVE
+Die Sync-Schublade ist eine Mac-Platte, die immer aktuell ist (System 7.5+)
+; The synced drawer is a Mac disk that stays in step all the time (System 7.5+)
 ;

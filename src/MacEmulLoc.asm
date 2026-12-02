@@ -61,6 +61,7 @@ LocTab
 		dc.l	MSG_CPUOPT8_GAD,CPUNGads+8*gng_SIZEOF+gng_GadgetText
 		dc.l	MSG_CPUOPT9_GAD,CPUNGads+9*gng_SIZEOF+gng_GadgetText
 		dc.l	MSG_CPUOPT10_GAD,CPUNGads+10*gng_SIZEOF+gng_GadgetText
+		dc.l	MSG_CPUOPT11_GAD,CPUNGads+11*gng_SIZEOF+gng_GadgetText
 		dc.l	MSG_CPU_FPU,CPUFPUP
 		dc.l	MSG_CPU_NOFPU,CPUNoFPUP
 		dc.l	MSG_CPU_MMU,CPUMMUP

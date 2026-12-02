@@ -9,7 +9,7 @@ MSG_ABOUT_REQ (//)
 ShapeShifter V%d.%d\n\
 ©1993-2001 by\n\
 Christian Bauer\n\n\
-Version 3.25 is continued by\n\
+Version 3.26 is continued by\n\
 Laine Jones\n\
 from the released 3.11 source.\n\n\
 Freely distributable.
@@ -970,4 +970,10 @@ Right mouse button is Control (RMBCONTROL)
 ;
 MSG_HELP_RMBCTL (//)
 Right mouse button: the Control key, for contextual menus (Mac OS 8)
+;
+MSG_CPUOPT11_GAD (//)
+Synced drawer is a live disk (LIVEDRAWER)
+;
+MSG_HELP_LIVE (//)
+The synced drawer is a Mac disk that stays in step all the time (System 7.5+)
 ;

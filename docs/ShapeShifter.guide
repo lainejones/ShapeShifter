@@ -1,12 +1,12 @@
 @DATABASE "ShapeShifter"
 @AUTHOR "Christian Bauer"
 @(C) "1994-1999 Christian Bauer"
-@$VER: ShapeShifter.guide 3.25 (01.12.26)
+@$VER: ShapeShifter.guide 3.26 (02.12.26)
 
 @NODE MAIN "ShapeShifter Manual"
 
                              @{b}The ShapeShifter@{ub}
-                               Version 3.25
+                               Version 3.26
                                @{" What's new? " LINK WhatsNew}
                   (built from the released 3.11 source)
 
@@ -956,6 +956,12 @@ RMBDOUBLE - the right mouse button makes a double-click on the Mac.
 
 RMBCONTROL - the right mouse button is the Mac's Control key: hold it and
   click with the left button for a contextual menu (Mac OS 8)
+
+LIVEDRAWER - the synced drawer of the settings is a live Mac disk: the Mac
+  works in the drawer itself, nothing is copied (System 7.5 or newer)
+
+AMIGAFOLDER=<drawer> - this AmigaDOS drawer is a live Mac disk, whatever
+  the settings say (argument only, not on the CPU tab)
 
 All of these except FILE and QUICKSTART can also be set on the @{"CPU" LINK RefCPU} tab
 of the settings window, which saves them with the settings.
@@ -3422,6 +3428,26 @@ the Mac's Control key instead of Option. In Mac OS 8, holding it while
 clicking with the left button opens the contextual menu. If the
 double-click option is on as well, that one counts.
 
+@{b}Synced drawer is a live disk (LIVEDRAWER):@{ub} the drawer named under
+"Synced drawer" on the Volumes/Disks page is not copied to a Mac disk
+image; the Mac gets the drawer itself as a disk and works in it directly.
+A file saved on the Mac is in the drawer at once, and a file put into the
+drawer on the Amiga is there when the Mac next looks (open the folder
+again). Nothing has to be copied at the start, there is no limit on the
+number of files, and MacBrowse is not needed.
+
+It needs System 7.5 or newer on the Mac; with an older system the disk
+simply does not appear. The disk has the drawer's name. The Mac's resource
+forks and Finder information are kept in two drawers ".rsrc" and ".finf"
+inside each drawer; leave them there, and move or delete them together
+with their files. Names that begin with "." are not shown to the Mac. The
+Mac's Finder puts a few files of its own into the drawer ("Desktop",
+"DesktopPrinters DB"). Aliases to files on the disk do not survive the
+end of the Mac session.
+
+The live disk is new in 3.26 and was written by Jens Weichert for his
+ShapeShifter 3.12. Keep a copy of a drawer you care about.
+
 @ENDNODE
 
 
@@ -3865,6 +3891,14 @@ V3.11	25.Jan.2001
   - Fixed MacOS 8 Finder file copy bug
   - Disabled 68060 Super Bypass mode because of a CPU bug that is
     triggered by MacOS 8
+
+V3.26	02.Dec.2026
+  - New option "Synced drawer is a live disk" (LIVEDRAWER) and the
+    argument AMIGAFOLDER: an AmigaDOS drawer as a Mac disk that the
+    Mac works in directly (written by Jens Weichert for his
+    ShapeShifter 3.12)
+  - "Restart" on the Mac works again: the file disks of the settings
+    are opened again (since 3.20 the restarted Mac found no disk)
 
 V3.25	01.Dec.2026
   - Synced drawer: MacBrowse 1.3. A file name that begins with a space

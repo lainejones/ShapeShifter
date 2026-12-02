@@ -6,9 +6,9 @@ SECTIONS
 {
   .text      : { *(startup) *(.text) }
   .code      : { *(CODE) }
-  .data      : { *(DATA) }
+  .data      : { *(DATA) *(.data) }
   .datachip  : { *(CHIPDATA) }
-  .bss       : { *(startupbss) *(BSS) }
+  .bss       : { *(startupbss) *(BSS) *(.bss) *(COMMON) }
   .bsschip   : { *(CHIPBSS) }
   .getfile   : { *(getfile) }
 }

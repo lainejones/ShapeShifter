@@ -23,6 +23,7 @@
 		XDEF	InsertImage
 
 		XREF	PrefsNameTab
+		XREF	_ExtFSDrive		;extfs_mac.c: drive number of the live disk, 0 = none
 		XREF	SubtaskSet		;MacEmul.asm
 
 		SECTION	"CODE",CODE
@@ -766,6 +767,28 @@ AFDName		dc.b	14,".AmigaFileDisk"
 
 Open		movem.l	a0-a1,-(sp)
 
+; The Mac was restarted (Special > Restart, or a reset): on its way down it
+; ejected its disks, and an eject closes the image file. The file disks of
+; the settings are opened again, or the new Mac finds no disk to start from.
+		tst.b	AFDOpened
+		beq	4$
+		movem.l	d0-d1/a6,-(sp)
+		move.w	#-1,EjectDrive		;-1: open the disks of the settings again
+		clr.b	EjectDone
+		move.l	_ExecBase(pc),a6
+		moveq	#0,d0
+		move.l	FTReadySet,d1
+		EJSRLIB	SetSignal
+		move.l	FileTask,a1
+		move.l	FileEjectSet,d0
+		JSRLIB	Signal
+5$		move.l	FTReadySet,d0
+		EJSRLIB	Wait
+		tst.b	EjectDone
+		beq	5$
+		movem.l	(sp)+,d0-d1/a6
+4$		st	AFDOpened
+
 ; Laufwerke installieren
 		move.l	d7,-(sp)
 		lea	DriveStatus1,a2
@@ -1175,9 +1198,13 @@ GetDrvA2	move.l	d1,-(sp)
 		lea	MyDrvSts_SIZEOF(a2),a2
 		dbra	d1,1$
 		move.l	(sp)+,d1
-		bsr	GetCDDrv	;Unbekannte Nummer: CD-Programme sprechen den Treiber direkt
+		tst.w	_ExtFSDrive	;The live disk's drive carries this driver's number but is
+		beq	3$		; not one of ours: a call for it (an eject, say) must not
+		cmp.w	_ExtFSDrive,d0	; land on the CD image
+		beq	4$
+3$		bsr	GetCDDrv	;Unbekannte Nummer: CD-Programme sprechen den Treiber direkt
 		bne	GetDrvA2	; an und lassen das Feld auch uninitialisiert - das CD-Abbild
-		addq.l	#4,sp		;Kein solches Laufwerk: auch die Ruecksprungadresse
+4$		addq.l	#4,sp		;Kein solches Laufwerk: auch die Ruecksprungadresse
 					; nach GetDrvStatus loeschen (GetDrvNoDrv entfernt nur eine)
 		bra	GetDrvNoDrv
 2$		move.l	(sp)+,d1
@@ -1347,7 +1374,25 @@ FTSigLoop	move.l	TheSignals,d0
 
 ; Eject: Datei schliessen, Laufwerk leer
 FTEject		move.w	EjectDrive,d0
+		cmp.w	#-1,d0			;-1: after a restart of the Mac, open the
+		bne	5$			; disks of the settings that are closed
+		movem.l	d2-d7/a3-a5,-(sp)
 		lea	DriveStatus1,a2
+		lea	PrefsNameTab,a3
+		moveq	#NUMAFD-1,d7
+6$		move.l	(a3)+,a0
+		tst.l	dsFileHandle(a2)
+		bne	7$
+		tst.b	(a0)
+		beq	7$
+		movem.l	d7/a2-a3,-(sp)
+		bsr	OpenOneDisk
+		movem.l	(sp)+,d7/a2-a3
+7$		lea	MyDrvSts_SIZEOF(a2),a2
+		dbra	d7,6$
+		movem.l	(sp)+,d2-d7/a3-a5
+		bra	4$
+5$		lea	DriveStatus1,a2
 		moveq	#NUMAFD-1,d1
 2$		cmp.w	dsDriveNum(a2),d0
 		beq	3$
@@ -1730,5 +1775,6 @@ DrvLogIdx	ds.w	1	;Naechster Eintrag in DrvLog
 DrvLog		ds.b	16*256
 FileBusy	ds.b	1	;#0: Der FileTask hat einen Auftrag in Arbeit
 FTReqAsync	ds.b	1	;FileTaskAsync des laufenden Auftrags
+AFDOpened	ds.b	1	;#0: the driver was opened before (the Mac has been restarted)
 
 		END

@@ -964,7 +964,8 @@ PatchAfterFinder
 		tst.l	NoQDAccel
 		bne	1$
 		JSRSELF	AccelQuickDraw
-1$		JMPSELF	InstallSndInput	;Sound-Input-Treiber installieren
+1$		JSRSELF	InstallSndInput	;Sound-Input-Treiber installieren
+		JMPSELF	InstallExtFS	;live folder (ExtFS): install and mount
 
 *
 * SysError: Emergency Shut Down erlauben

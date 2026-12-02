@@ -27,6 +27,7 @@ CATCOMP_NUMBERS	= 1
 		XREF	SReq
 		XREF	PrefsNameTab
 		XREF	SharedDrawer
+		XREF	LiveDrawer
 
 		SECTION	"CODE",CODE
 
@@ -40,6 +41,8 @@ SharedSyncIn	movem.l	d2-d7/a2-a6,-(sp)
 		clr.b	ShareActive
 		tst.b	SharedDrawer
 		beq	SIGo
+		tst.l	LiveDrawer		;a live volume (MacEmulExtFS.asm): no disk image
+		bne	SIGo
 
 ; A file disk place that is empty, the last one first
 		lea	PrefsNameTab,a0

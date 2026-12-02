@@ -1,4 +1,4 @@
-ShapeShifter 3.25 - a Macintosh II emulator for the Amiga
+ShapeShifter 3.26 - a Macintosh II emulator for the Amiga
 
 ShapeShifter runs the Macintosh system (System 7 to Mac OS 8.1) and its
 programs on an Amiga with a 68020 or better, next to your Amiga programs.
@@ -61,6 +61,13 @@ The disk is SyncedDrawer.hfv beside ShapeShifter; it needs one empty
 file disk place and MacBrowse in the MacDiskTools drawer. Tested with a
 drawer of 4,500 files (500 MB); a drawer can hold about 4,000 files and
 drawers together.
+
+With "Synced drawer is a live disk" on the CPU page (new in 3.26) the
+drawer is not copied: the Mac gets the drawer itself as a disk and works
+in it directly, with no limit on the number of files. It needs System
+7.5 or newer. Resource forks and Finder information are kept in drawers
+named ".rsrc" and ".finf" inside each drawer. This part was written by
+Jens Weichert for his ShapeShifter 3.12.
 
 The Mac disk tools (drawer MacDiskTools, optional)
 --------------------------------------------------
@@ -164,7 +171,7 @@ of S:Startup-Sequence and delete C:ReserveLow, C:MacMount and
 L:MacHFS-Handler.
 
 ShapeShifter was written by Christian Bauer, who released its source
-under the ISC licence (LICENSE.txt). Version 3.25 is continued from that
+under the ISC licence (LICENSE.txt). Version 3.26 is continued from that
 source by Laine Jones, with fixes and additions. It is not Christian
 Bauer's release, so please do not send him bug reports for it: report
 them at https://github.com/lainejones/ShapeShifter
