@@ -490,8 +490,10 @@ doppelklicken Sie "Install_ShapeShifter" (benötigt das Amiga-Programm
    Maustaste gedrückt;
  · bietet an, die Mac-Disk-Werkzeuge zu installieren (Schublade
    "MacDiskTools"): MacBrowse kopiert Dateien zwischen dem Amiga und
-   einer Mac-Disk-Datei, MacMount mit MacHFS-Handler zeigt eine solche
-   Datei als Amiga-Laufwerk. Sie arbeiten, während ShapeShifter nicht
+   einer Mac-Disk-Datei (HFS lesen und schreiben; HFS+, Disk Copy 6
+   und Mac-CDs im CD-Laufwerk nur lesen), MacMount mit MacHFS-Handler
+   oder der Knopf "Mount" in MacBrowse zeigt eine solche Disk als
+   Amiga-Laufwerk. Sie arbeiten, während ShapeShifter nicht
    läuft; Einzelheiten stehen in MacBrowse.readme (englisch). Sie sind
    neu: Bewahren Sie eine Kopie wichtiger Disks auf oder mounten Sie sie
    nur lesend;
@@ -1025,6 +1027,9 @@ RMBDOUBLE - die rechte Maustaste macht auf dem Mac einen Doppelklick.
 RMBCONTROL - die rechte Maustaste ist die Control-Taste des Mac: gedrückt
   halten und links klicken öffnet ein Kontextmenü (Mac OS 8)
 
+RMBCOMMAND - die rechte Maustaste ist ein Klick mit gedrückter
+  Befehlstaste, für Spiele, die so die zweite Maustaste ersetzen
+
 LIVEDRAWER - die Sync-Schublade der Einstellungen ist eine Live-Platte:
   der Mac arbeitet in der Schublade selbst, es wird nichts kopiert
   (System 7.5 oder neuer)
@@ -1032,9 +1037,14 @@ LIVEDRAWER - die Sync-Schublade der Einstellungen ist eine Live-Platte:
 AMIGAFOLDER=<Schublade> - diese AmigaDOS-Schublade ist eine Live-Platte
   des Mac, gleich was in den Einstellungen steht (nur als Argument)
 
-Alle diese Optionen außer FILE und QUICKSTART lassen sich auch auf der
-Seite @{"CPU" LINK RefCPU} des Einstellungsfensters setzen, die sie mit den
-Einstellungen speichert.
+NOMUI - das Einstellungsfenster in der GadTools-Form, auch wenn MUI oder
+  Zune68 installiert ist (siehe @{"Referenz Einstellungsfenster" LINK RefMain}; nicht im
+  Einstellungsfenster)
+
+Alle diese Optionen außer FILE und QUICKSTART lassen sich auch im
+Einstellungsfenster setzen, das sie mit den Einstellungen speichert: die
+RMB-Optionen auf der Seite @{"Sonstiges" LINK RefMisc}, LIVEDRAWER auf der Seite
+@{"Datenträger" LINK RefVolumes} und die anderen auf der Seite @{"CPU" LINK RefCPU}.
 
 @ENDNODE
 
@@ -1737,6 +1747,15 @@ leer. Während der Mac läuft, liegt ein Icon "Mac disk" auf der Workbench:
 wechseln Sie zur Workbench, legen Sie ein Disk-Abbild auf diesem Icon ab,
 und der Mac findet es im ersten leeren Laufwerk, als wäre eine Disk
 eingelegt worden. Sind alle vier Laufwerke belegt, blinkt der Bildschirm.
+
+Ein kleines Fenster "ShapeShifter" unten rechts auf der Workbench tut das
+ohne Ziehen, was auch zu einem Mac auf eigenem Bildschirm passt: wechseln
+Sie zur Workbench (linke Amiga-Taste und M), klicken Sie "Disk-Image
+einlegen..." und wählen Sie das Abbild. Der Knopf ist gesperrt, solange
+alle vier Laufwerke belegt sind. "ShapeShifter beenden" im selben Fenster
+hält den Mac ohne Herunterfahren an, wie Ctrl-linke Shift-linke Alt-Esc:
+nehmen Sie es nur, wenn der Mac nicht mehr antwortet. Das Fenster stammt
+von Jens Weichert aus seinem ShapeShifter 3.12.
 
 @ENDNODE
 
@@ -3198,6 +3217,15 @@ konfigurieren, erfahren Sie @{"hier" LINK Using}.
 
 Das @{b}Einstellungsfenster@{ub} erscheint direkt nach dem Start von ShapeShifter.
 
+Es gibt es in zwei Formen mit denselben Einstellungen. Ist eine
+muimaster.library installiert (MUI oder das quelloffene Zune68 oder
+OpenMUI), öffnet ShapeShifter ein MUI-Fenster: Es lässt sich in der
+Größe ändern, zeigt Hilfeblasen über den Schaltern und nimmt darauf
+gezogene Disk-Images an. Ohne sie, oder mit der Option NOMUI, öffnet es
+das hier beschriebene GadTools-Fenster. Die Tasten für die Reiter gelten
+im GadTools-Fenster; im MUI-Fenster wählt man die Reiter mit der Maus
+oder den MUI-Tasten.
+
 Oben liegt eine Reihe von Karteireitern: @{"Grafik" LINK RefGraphics}, @{"Datenträger" LINK RefVolumes},
 @{"Diskettenlaufwerke" LINK RefFloppy}, @{"SCSI" LINK RefSCSI}, @{"Speicher" LINK RefMemory}, @{"Seriell" LINK RefSerial}, @{"Netzwerk" LINK RefNetwork},
 @{"Sonstiges" LINK RefMisc} und @{"CPU" LINK RefCPU}. Ein Klick auf einen Reiter zeigt seine
@@ -3465,6 +3493,28 @@ bzw. "DeviceDisk 1" erzwingen einen Start von der ersten File-/DeviceDisk.
 "CD-ROM" versucht, von CD-ROM zu starten, falls der eingebaute CD-ROM-Treiber
 aktiv ist.
 
+@{b}Sync-Schublade ist eine Live-Platte (LIVEDRAWER):@{ub} die unter
+"Sync-Schublade" auf der Seite Laufwerke genannte Schublade wird nicht auf
+eine Mac-Platte kopiert; der Mac bekommt die Schublade selbst als Platte
+und arbeitet direkt darin. Eine auf dem Mac gesicherte Datei liegt sofort
+in der Schublade, und eine Datei, die Sie auf dem Amiga hineinlegen, ist
+da, sobald der Mac das nächste Mal nachsieht (den Ordner neu öffnen).
+Beim Start muss nichts kopiert werden, die Zahl der Dateien ist nicht
+begrenzt, und MacBrowse wird nicht gebraucht.
+
+Nötig ist System 7.5 oder neuer auf dem Mac; mit einem älteren System
+erscheint die Platte einfach nicht. Die Platte heißt wie die Schublade.
+Resource Forks und Finder-Informationen des Mac liegen in zwei Schubladen
+".rsrc" und ".finf" in jeder Schublade; lassen Sie sie dort und
+verschieben oder löschen Sie sie zusammen mit ihren Dateien. Namen, die
+mit "." beginnen, sieht der Mac nicht. Der Finder legt ein paar eigene
+Dateien in die Schublade ("Desktop", "DesktopPrinters DB"). Aliase auf
+Dateien der Platte überleben das Ende der Mac-Sitzung nicht.
+
+Die Live-Platte ist neu in 3.26 und wurde von Jens Weichert für sein
+ShapeShifter 3.12 geschrieben. Behalten Sie eine Kopie einer Schublade,
+die Ihnen wichtig ist.
+
 @ENDNODE
 
 
@@ -3609,6 +3659,22 @@ Die direkte Abfrage ist mit einigen Macintosh-Programmen kompatibler, Sie
 können dann allerdings keine Grafiktabletts oder berührungsempfindliche
 Bildschirme benutzen.
 
+@{b}Rechte Maustaste macht Doppelklick (RMBDOUBLE):@{ub} ein Klick mit der
+rechten Maustaste ist ein Doppelklick mit der einen Taste des Mac und
+öffnet, was unter dem Zeiger liegt. Ohne diese Option ist die rechte
+Taste die Wahltaste des Mac. Die mittlere Taste bleibt Shift.
+
+@{b}Rechte Maustaste ist Control (RMBCONTROL):@{ub} die rechte Maustaste ist
+die Control-Taste des Mac statt der Wahltaste. In Mac OS 8 öffnet sie,
+gedrückt gehalten, beim Klick mit der linken Taste das Kontextmenü. Ist
+auch die Doppelklick-Option an, gilt diese.
+
+@{b}Rechte Maustaste ist Befehl + Klick (RMBCOMMAND):@{ub} die rechte
+Maustaste hält die Befehlstaste und drückt die eine Taste des Mac, bis Sie
+sie loslassen. Viele Mac-Spiele benutzen den Klick mit der Befehlstaste
+als zweite Maustaste. Ist auch die Doppelklick-Option an, gilt diese; vor
+Control hat Befehl + Klick Vorrang.
+
 @{b}ROM schreibschützen:@{ub} Wenn diese Option angeschaltet ist, versucht
 ShapeShifter, das Macintosh-ROM schreibzuschützen. Das funktioniert nur auf
 68040-Prozessoren mit der standardmäßigen MMU-Konfiguration und ist auf
@@ -3637,8 +3703,9 @@ benutzen" angeschaltet ist
 @NODE RefCPU "Referenz CPU-Einstellungen"
 
 Die Seite @{b}CPU@{ub} zeigt den Prozessor, den ShapeShifter gefunden hat, und hat
-ein Kästchen für jede der Startoptionen, die es bisher nur als @{"Merkmale" LINK ToolTypes}
-gab. Die Kästchen werden mit den anderen Einstellungen gespeichert. Eine
+ein Kästchen für jede der Startoptionen zu Prozessor und Kompatibilität. Die
+Mausoptionen sind auf der Seite @{"Sonstiges" LINK RefMisc}. Alle gibt es auch als @{"Merkmale" LINK ToolTypes}.
+Die Kästchen werden mit den anderen Einstellungen gespeichert. Eine
 Option, die auch als Merkmal oder Argument angegeben wurde, ist angekreuzt
 und läßt sich hier nicht ändern.
 
@@ -3669,38 +3736,6 @@ ihn aus.
 @{b}Farbtiefe auf dem Mac wählen (DEPTHSWITCH):@{ub} die Farbtiefe läßt sich auf
 dem Mac wechseln, in "Monitore". Der Bildschirm wird dann immer kopiert
 (siehe @{"Farbtiefe auf dem Mac wechseln" LINK GraDepthSwitch}).
-
-@{b}Rechte Maustaste macht Doppelklick (RMBDOUBLE):@{ub} ein Klick mit der
-rechten Maustaste ist ein Doppelklick mit der einen Taste des Mac und
-öffnet, was unter dem Zeiger liegt. Ohne diese Option ist die rechte
-Taste die Wahltaste des Mac. Die mittlere Taste bleibt Shift.
-
-@{b}Rechte Maustaste ist Control (RMBCONTROL):@{ub} die rechte Maustaste ist
-die Control-Taste des Mac statt der Wahltaste. In Mac OS 8 öffnet sie,
-gedrückt gehalten, beim Klick mit der linken Taste das Kontextmenü. Ist
-auch die Doppelklick-Option an, gilt diese.
-
-@{b}Sync-Schublade ist eine Live-Platte (LIVEDRAWER):@{ub} die unter
-"Sync-Schublade" auf der Seite Laufwerke genannte Schublade wird nicht auf
-eine Mac-Platte kopiert; der Mac bekommt die Schublade selbst als Platte
-und arbeitet direkt darin. Eine auf dem Mac gesicherte Datei liegt sofort
-in der Schublade, und eine Datei, die Sie auf dem Amiga hineinlegen, ist
-da, sobald der Mac das nächste Mal nachsieht (den Ordner neu öffnen).
-Beim Start muss nichts kopiert werden, die Zahl der Dateien ist nicht
-begrenzt, und MacBrowse wird nicht gebraucht.
-
-Nötig ist System 7.5 oder neuer auf dem Mac; mit einem älteren System
-erscheint die Platte einfach nicht. Die Platte heißt wie die Schublade.
-Resource Forks und Finder-Informationen des Mac liegen in zwei Schubladen
-".rsrc" und ".finf" in jeder Schublade; lassen Sie sie dort und
-verschieben oder löschen Sie sie zusammen mit ihren Dateien. Namen, die
-mit "." beginnen, sieht der Mac nicht. Der Finder legt ein paar eigene
-Dateien in die Schublade ("Desktop", "DesktopPrinters DB"). Aliase auf
-Dateien der Platte überleben das Ende der Mac-Sitzung nicht.
-
-Die Live-Platte ist neu in 3.26 und wurde von Jens Weichert für sein
-ShapeShifter 3.12 geschrieben. Behalten Sie eine Kopie einer Schublade,
-die Ihnen wichtig ist.
 
 @ENDNODE
 
@@ -4163,6 +4198,22 @@ V3.11	25.Jan.2001
   - Bug beim Dateikopieren unter MacOS 8 Finder gefixt
   - 68060-Super-Bypass-Mode wegen eines CPU-Fehlers, der unter MacOS 8
     zu Tage tritt, abgeschaltet
+
+V3.27	(noch nicht veröffentlicht)
+  - Ein Steuerfenster auf der Workbench, solange der Mac läuft:
+    "Disk-Image einlegen..." und "ShapeShifter beenden" (aus Jens
+    Weicherts 3.12)
+  - Das Einstellungsfenster ist ein MUI-Fenster, wenn eine
+    muimaster.library installiert ist (MUI, Zune68, OpenMUI); ohne sie
+    und mit der neuen Option NOMUI bleibt es das GadTools-Fenster
+  - Neue Option "Rechte Maustaste ist Befehl + Klick" (RMBCOMMAND), für
+    Spiele mit zweiter Maustaste (gewünscht von pawelek68k-switch)
+  - Die Optionen für die rechte Maustaste sind von der Seite CPU zu
+    Sonstiges gewandert, die Live-Platte zu Datenträger
+  - Behoben: Der ganze Amiga blieb stehen, wenn ein Mac-Programm bei
+    gesperrten Mac-Interrupts von einer FileDisk las (seit 3.20)
+  - Behoben: Ein Programm, das den eingebauten Toneingang des Mac öffnet,
+    bricht nicht mehr mit "Fehler Typ 12" ab
 
 V3.26	02.Dez.2026
   - Neue Option "Sync-Schublade ist eine Live-Platte" (LIVEDRAWER) und

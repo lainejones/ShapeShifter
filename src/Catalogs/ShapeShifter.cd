@@ -977,3 +977,45 @@ Synced drawer is a live disk (LIVEDRAWER)
 MSG_HELP_LIVE (//)
 The synced drawer is a Mac disk that stays in step all the time (System 7.5+)
 ;
+MSG_CTRLTITLE (//)
+ShapeShifter
+;
+MSG_CTRLINSERT_GAD (//)
+Insert disk image...
+;
+MSG_CTRLQUIT_GAD (//)
+Quit ShapeShifter
+;
+MSG_CTRLQUITREQ (//)
+Quit ShapeShifter now?\n\
+The Mac is stopped without shutting down:\n\
+what it has not saved is lost.
+;
+MSG_CTRLQUITGADS (//)
+Quit|Cancel
+;
+MSG_CTRLNOSLOT (//)
+All four file disk places hold a disk.\n\
+Eject one on the Mac first.
+;
+MSG_CTRLNOOPEN (//)
+The disk image could not be opened.
+;
+MSG_CTRLHAIL (//)
+Choose a disk image for the Mac
+;
+MSG_VOLUMES_TAB (//)
+Disks
+;
+MSG_FLOPPY_TAB (//)
+Floppys
+;
+MSG_MISC_TAB (//)
+Misc
+;
+MSG_CPUOPT12_GAD (//)
+Right mouse button is Command + click (RMBCOMMAND)
+;
+MSG_HELP_RMBCMD (//)
+Right mouse button: a click with the Command key held, for games
+;

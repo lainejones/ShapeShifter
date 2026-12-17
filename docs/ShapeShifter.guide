@@ -456,8 +456,10 @@ program, which comes with AmigaOS). It
    See @{"Reserving the low memory" LINK InstallPrepEmul}; if the Amiga should not start with it, hold
    the left mouse button down while it starts;
  · offers to install the Mac disk tools (drawer "MacDiskTools"): MacBrowse
-   copies files between the Amiga and a Mac disk image, MacMount with
-   MacHFS-Handler shows an image as an Amiga volume. They work while
+   copies files between the Amiga and a Mac disk image (HFS read and
+   write; HFS+, Disk Copy 6 and Mac CDs in the CD drive read-only),
+   MacMount with MacHFS-Handler, or MacBrowse's Mount button, shows a
+   disk as an Amiga volume. They work while
    ShapeShifter is not running; MacBrowse.readme has the details. They
    are new: keep a copy of a disk you care about, or mount it read-only;
  · offers to copy a Macintosh ROM file you already have into the drawer.
@@ -957,14 +959,21 @@ RMBDOUBLE - the right mouse button makes a double-click on the Mac.
 RMBCONTROL - the right mouse button is the Mac's Control key: hold it and
   click with the left button for a contextual menu (Mac OS 8)
 
+RMBCOMMAND - the right mouse button is a click with the Command key held,
+  for games that use Command-click as the second mouse button
+
 LIVEDRAWER - the synced drawer of the settings is a live Mac disk: the Mac
   works in the drawer itself, nothing is copied (System 7.5 or newer)
 
 AMIGAFOLDER=<drawer> - this AmigaDOS drawer is a live Mac disk, whatever
-  the settings say (argument only, not on the CPU tab)
+  the settings say (argument only, not in the settings window)
 
-All of these except FILE and QUICKSTART can also be set on the @{"CPU" LINK RefCPU} tab
-of the settings window, which saves them with the settings.
+NOMUI - the settings window in its GadTools form even when MUI or Zune68
+  is installed (see @{"Main window reference" LINK RefMain}; not in the settings window)
+
+All of these except FILE and QUICKSTART can also be set in the settings window,
+which saves them with the settings: the RMB options on the @{"Miscellaneous" LINK RefMisc}
+tab, LIVEDRAWER on @{"Volumes/Disks" LINK RefVolumes} and the others on @{"CPU" LINK RefCPU}.
 
 @ENDNODE
 
@@ -1612,6 +1621,15 @@ Mac runs, a "Mac disk" icon is on the Workbench: switch to the Workbench,
 drop a disk image on that icon and the Mac finds it in the first empty
 drive, as if a disk had been inserted. With all four drives in use the
 screen flashes.
+
+A small window "ShapeShifter" in the lower right corner of the Workbench
+does the same without dragging, which also suits a Mac on its own screen:
+switch to the Workbench (left Amiga-M), click "Insert disk image..." and
+choose the image. The button is ghosted while all four drives hold a disk.
+"Quit ShapeShifter" in the same window stops the Mac without shutting it
+down, as Control-left Shift-left Alt-Esc does: use it only when the Mac
+does not answer any more. The window was written by Jens Weichert for his
+ShapeShifter 3.12.
 
 @ENDNODE
 
@@ -2987,6 +3005,14 @@ interact and how to configure ShapeShifter for certain things is covered
 
 The @{b}settings window@{ub} appears directly after starting ShapeShifter.
 
+It comes in two forms with the same settings. When a muimaster.library is
+installed (MUI, or the open source Zune68 or OpenMUI), ShapeShifter opens
+an MUI window: it can be resized, shows help bubbles over its gadgets, and
+takes disk images dropped on it. Without one, or with the option NOMUI, it
+opens the GadTools window described here. The tab keys below belong to
+the GadTools window; in the MUI window the tabs are chosen with the mouse
+or the MUI keys.
+
 Across its top is a row of tabs: @{"Graphics" LINK RefGraphics}, @{"Volumes/Disks" LINK RefVolumes},
 @{"Floppys" LINK RefFloppy}, @{"SCSI" LINK RefSCSI}, @{"Memory" LINK RefMemory}, @{"Serial" LINK RefSerial}, @{"Network" LINK RefNetwork},
 @{"Miscellaneous" LINK RefMisc} and @{"CPU" LINK RefCPU}. Click a tab to show its settings below it. The
@@ -3231,6 +3257,26 @@ of the four FileDisk places, so one has to be empty, and it needs the
 program MacBrowse in the drawer "MacDiskTools" beside ShapeShifter (or in
 the command path). A console window shows which files are copied.
 
+@{b}Synced drawer is a live disk (LIVEDRAWER):@{ub} the drawer named under
+"Synced drawer" on the Volumes/Disks page is not copied to a Mac disk
+image; the Mac gets the drawer itself as a disk and works in it directly.
+A file saved on the Mac is in the drawer at once, and a file put into the
+drawer on the Amiga is there when the Mac next looks (open the folder
+again). Nothing has to be copied at the start, there is no limit on the
+number of files, and MacBrowse is not needed.
+
+It needs System 7.5 or newer on the Mac; with an older system the disk
+simply does not appear. The disk has the drawer's name. The Mac's resource
+forks and Finder information are kept in two drawers ".rsrc" and ".finf"
+inside each drawer; leave them there, and move or delete them together
+with their files. Names that begin with "." are not shown to the Mac. The
+Mac's Finder puts a few files of its own into the drawer ("Desktop",
+"DesktopPrinters DB"). Aliases to files on the disk do not survive the
+end of the Mac session.
+
+The live disk is new in 3.26 and was written by Jens Weichert for his
+ShapeShifter 3.12. Keep a copy of a drawer you care about.
+
 @ENDNODE
 
 
@@ -3361,6 +3407,22 @@ poll the @{"mouse" LINK KeyboardMouse} directly by itself or use the Amiga opera
 this. The direct polling is more compatible to some Macintosh programs.
 However, you cannot use graphics tablets or touchscreens with it.
 
+@{b}Right mouse button double-clicks (RMBDOUBLE):@{ub} one click of the right
+mouse button is a double-click of the Mac's single button, to open what is
+under the pointer. Without this option the right button is the Mac's
+Option key. The middle button stays Shift.
+
+@{b}Right mouse button is Control (RMBCONTROL):@{ub} the right mouse button is
+the Mac's Control key instead of Option. In Mac OS 8, holding it while
+clicking with the left button opens the contextual menu. If the
+double-click option is on as well, that one counts.
+
+@{b}Right mouse button is Command + click (RMBCOMMAND):@{ub} the right mouse
+button holds the Command key and presses the Mac's single button, until you
+release it. Many Mac games use Command-click as the second mouse button. If
+the double-click option is on as well, that one counts; this option goes
+before Control.
+
 @{b}Write-protect ROM:@{ub} When this option is enabled, ShapeShifter will try to
 write-protect the Macintosh ROM. This will only work on 68040s with default
 MMU setup and has no effect on other processors.
@@ -3387,7 +3449,8 @@ select the AHI audio mode to be used, if "Use AHI" is turned on.
 @NODE RefCPU "CPU settings reference"
 
 The @{b}CPU@{ub} tab shows the processor ShapeShifter found and has a box for
-each of the start options that used to be @{"tool types" LINK ToolTypes} only. The
+each of the start options about the processor and compatibility. The mouse
+options are on the @{"Miscellaneous" LINK RefMisc} tab. All of them are also @{"tool types" LINK ToolTypes}. The
 boxes are saved with the other settings. An option that was also given as
 a tool type or argument is shown ticked and cannot be changed here.
 
@@ -3417,36 +3480,6 @@ and later without the "720K Disk Formatter" extension.
 @{b}Mac chooses the colour depth (DEPTHSWITCH):@{ub} the colour depth can be
 changed on the Mac, in "Monitors". The screen is then always copied (see
 @{"Changing the colour depth on the Mac" LINK GraDepthSwitch}).
-
-@{b}Right mouse button double-clicks (RMBDOUBLE):@{ub} one click of the right
-mouse button is a double-click of the Mac's single button, to open what is
-under the pointer. Without this option the right button is the Mac's
-Option key. The middle button stays Shift.
-
-@{b}Right mouse button is Control (RMBCONTROL):@{ub} the right mouse button is
-the Mac's Control key instead of Option. In Mac OS 8, holding it while
-clicking with the left button opens the contextual menu. If the
-double-click option is on as well, that one counts.
-
-@{b}Synced drawer is a live disk (LIVEDRAWER):@{ub} the drawer named under
-"Synced drawer" on the Volumes/Disks page is not copied to a Mac disk
-image; the Mac gets the drawer itself as a disk and works in it directly.
-A file saved on the Mac is in the drawer at once, and a file put into the
-drawer on the Amiga is there when the Mac next looks (open the folder
-again). Nothing has to be copied at the start, there is no limit on the
-number of files, and MacBrowse is not needed.
-
-It needs System 7.5 or newer on the Mac; with an older system the disk
-simply does not appear. The disk has the drawer's name. The Mac's resource
-forks and Finder information are kept in two drawers ".rsrc" and ".finf"
-inside each drawer; leave them there, and move or delete them together
-with their files. Names that begin with "." are not shown to the Mac. The
-Mac's Finder puts a few files of its own into the drawer ("Desktop",
-"DesktopPrinters DB"). Aliases to files on the disk do not survive the
-end of the Mac session.
-
-The live disk is new in 3.26 and was written by Jens Weichert for his
-ShapeShifter 3.12. Keep a copy of a drawer you care about.
 
 @ENDNODE
 
@@ -3891,6 +3924,21 @@ V3.11	25.Jan.2001
   - Fixed MacOS 8 Finder file copy bug
   - Disabled 68060 Super Bypass mode because of a CPU bug that is
     triggered by MacOS 8
+
+V3.27	(not released yet)
+  - A control window on the Workbench while the Mac runs: "Insert disk
+    image..." and "Quit ShapeShifter" (from Jens Weichert's 3.12)
+  - The settings window is an MUI window when a muimaster.library is
+    installed (MUI, Zune68, OpenMUI); the GadTools window stays without
+    it and with the new option NOMUI
+  - New option "Right mouse button is Command + click" (RMBCOMMAND), for
+    games with a second mouse button (asked for by pawelek68k-switch)
+  - The options for the right mouse button moved from the CPU page to
+    Miscellaneous, "Synced drawer is a live disk" to Volumes/Disks
+  - Fixed: the whole Amiga stopped when a Mac program read from a file
+    disk with the Mac's interrupts switched off (since 3.20)
+  - Fixed: a program that opens the Mac's built-in sound input no longer
+    quits with "error of type 12"
 
 V3.26	02.Dec.2026
   - New option "Synced drawer is a live disk" (LIVEDRAWER) and the

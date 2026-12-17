@@ -1122,3 +1122,61 @@ MSG_HELP_LIVE
 Die Sync-Schublade ist eine Mac-Platte, die immer aktuell ist (System 7.5+)
 ; The synced drawer is a Mac disk that stays in step all the time (System 7.5+)
 ;
+MSG_CTRLTITLE
+ShapeShifter
+; ShapeShifter
+;
+MSG_CTRLINSERT_GAD
+Disk-Image einlegen...
+; Insert disk image...
+;
+MSG_CTRLQUIT_GAD
+ShapeShifter beenden
+; Quit ShapeShifter
+;
+MSG_CTRLQUITREQ
+ShapeShifter jetzt beenden?\n\
+Der Mac wird ohne Herunterfahren angehalten:\n\
+was er nicht gesichert hat, geht verloren.
+; Quit ShapeShifter now?\n\
+; The Mac is stopped without shutting down:\n\
+; what it has not saved is lost.
+;
+MSG_CTRLQUITGADS
+Beenden|Abbrechen
+; Quit|Cancel
+;
+MSG_CTRLNOSLOT
+Alle vier FileDisk-Stellen sind belegt.\n\
+Werfen Sie zuerst auf dem Mac eine Disk aus.
+; All four file disk places hold a disk.\n\
+; Eject one on the Mac first.
+;
+MSG_CTRLNOOPEN
+Das Disk-Image ließ sich nicht öffnen.
+; The disk image could not be opened.
+;
+MSG_CTRLHAIL
+Disk-Image für den Mac wählen
+; Choose a disk image for the Mac
+;
+MSG_VOLUMES_TAB
+Datenträger
+; Disks
+;
+MSG_FLOPPY_TAB
+Disketten
+; Floppys
+;
+MSG_MISC_TAB
+Sonstiges
+; Misc
+;
+MSG_CPUOPT12_GAD
+Rechte Maustaste ist Befehl + Klick (RMBCOMMAND)
+; Right mouse button is Command + click (RMBCOMMAND)
+;
+MSG_HELP_RMBCMD
+Rechte Maustaste: ein Klick mit gedrückter Befehlstaste, für Spiele
+; Right mouse button: a click with the Command key held, for games
+;

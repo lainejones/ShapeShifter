@@ -241,6 +241,7 @@ Floppy_CNT    EQU    5
     XDEF    MTags1
     XDEF    PageDescs
     XREF    PageVolumesX
+    XREF    PageMiscX
     XDEF    VolumesNGads
     XDEF    PageGraphics
     XDEF    PageVolumes
@@ -346,11 +347,11 @@ GraphicsHeight:
 VolumesWidth:
     DC.W    527
 VolumesHeight:
-    DC.W    254
+    DC.W    265
 MiscWidth:
-    DC.W    446
+    DC.W    470
 MiscHeight:
-    DC.W    115
+    DC.W    168
 SerialWidth:
     DC.W    520
 SerialHeight:
@@ -738,7 +739,7 @@ VolumesNGads:
     DC.L    ADDMaxTransfer2Text,0
     DC.W    GD_ADDMaxTransfer2
     DC.L    PLACETEXT_LEFT,0,0
-    DC.W    113,234,145,14
+    DC.W    113,231,145,14
     DC.L    BootFromText,0
     DC.W    GD_BootFrom
     DC.L    PLACETEXT_LEFT,0,0
@@ -2314,7 +2315,7 @@ PageVolumes:
 PageMisc:
     DC.L    MiscNGads,MiscGTypes,MiscGTags,MiscGadgets,MiscGList,MiscWnd,MiscWidth,MiscHeight
     DC.W    Misc_CNT,0
-    DC.L    0
+    DC.L    PageMiscX
 PageSerial:
     DC.L    SerialNGads,SerialGTypes,SerialGTags,SerialGadgets,SerialGList,SerialWnd,SerialWidth,SerialHeight
     DC.W    Serial_CNT,0

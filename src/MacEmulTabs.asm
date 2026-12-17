@@ -50,6 +50,10 @@ CATCOMP_NUMBERS	= 1
 		XREF	OptAdvanced
 		XREF	PrefsName
 		XDEF	PageVolumesX
+		XDEF	PageMiscX
+		XDEF	MiscXNGads
+		XDEF	VolXNGads
+		XDEF	SetMiscXGads
 		XDEF	AppSigSet
 		XDEF	HandleAppMsgs
 		XDEF	PrepVolumesX
@@ -112,6 +116,8 @@ CATCOMP_NUMBERS	= 1
 		XREF	RMBDouble
 		XREF	OptRMBControl
 		XREF	RMBControl
+		XREF	OptRMBCommand
+		XREF	RMBCommand
 		XREF	OptLiveDrawer
 		XREF	LiveDrawer
 		XREF	NoCopyBack
@@ -153,6 +159,17 @@ GetPen		MACRO	;Pen index -> d0
 		ENDM
 
 		SECTION	"CODE",CODE
+
+		XDEF	MakeCPUInfo		;MacEmulMUIGlue.asm
+		XDEF	CPUInfoBuf
+		XDEF	ScanConfigs
+		XDEF	CfgPath
+		XDEF	CfgPathBuf
+		XDEF	CfgCount
+		XDEF	CfgActive
+		XDEF	CfgLabelPtr
+		XDEF	CfgDirName
+		XDEF	CfgKeepName
 
 **
 ** Open the tabbed window. Called instead of OpenSettingsWindow, after
@@ -1299,13 +1316,18 @@ DetachPage	movem.l	d0-d3/a0-a2/a5-a6,-(sp)
 
 **
 ** CPU tab: the start options that used to exist only as tooltypes/arguments.
+** The mouse options are on the Miscellaneous page and the live drawer on
+** Volumes/Disks, next to what they belong to.
 ** A checkbox shows the saved option (OptXXX in the prefs file). An option that
 ** was also given as a tooltype or argument is shown checked and ghosted.
 **
 GD_CPUInfo	EQU	900
 GD_CPUOpt0	EQU	901
-CPU_CNT		EQU	12
-NUMCPUOPTS	EQU	11
+NUMCPUOPTS	EQU	12		;all options (CPUOptTab)
+CPUPG_OPTS	EQU	8		;the first ones are on the CPU page,
+MISCX_OPTS	EQU	3		; then the mouse ones on Miscellaneous,
+CPU_CNT		EQU	CPUPG_OPTS+1	; the last one is on Volumes/Disks
+MISCX_CNT	EQU	MISCX_OPTS
 
 OpenCPUWnd	lea	PageCPU,a0
 		jsr	AttachPage
@@ -1330,7 +1352,27 @@ SetCPUGads	movem.l	d2-d7/a2-a6,-(sp)
 
 		lea	CPUOptTab,a4
 		lea	CPUGadgets+4,a5
-		moveq	#NUMCPUOPTS-1,d7
+		move.l	CPUWnd,d6
+		moveq	#CPUPG_OPTS-1,d7
+		bsr	SetOptGads
+9$		movem.l	(sp)+,d2-d7/a2-a6
+		rts
+
+; The mouse options on the Miscellaneous page
+SetMiscXGads	movem.l	d0-d7/a0-a6,-(sp)
+		move.l	MiscXWnd,d6
+		beq	9$
+		move.l	_GadToolsBase,a6
+		lea	CPUOptTab+CPUPG_OPTS*12,a4
+		lea	MiscXGadgets,a5
+		moveq	#MISCX_OPTS-1,d7
+		bsr	SetOptGads
+9$		movem.l	(sp)+,d0-d7/a0-a6
+		rts
+
+; Option checkboxes. a4: first CPUOptTab entry, a5: gadget pointers, d6: window,
+; d7: number of boxes - 1, a6: GadToolsBase. Changes d0-d1/d7/a0-a5
+SetOptGads
 1$		moveq	#0,d0			;d0: checked, d1: ghosted
 		moveq	#0,d1
 		move.l	(a4),a0			;saved option
@@ -1350,13 +1392,12 @@ SetCPUGads	movem.l	d2-d7/a2-a6,-(sp)
 4$		move.l	d0,CPUCheckTags+4
 		move.l	d1,CPUCheckTags+12
 		move.l	(a5)+,a0
-		move.l	CPUWnd,a1
+		move.l	d6,a1
 		sub.l	a2,a2
 		lea	CPUCheckTags,a3
 		JSRLIB	GT_SetGadgetAttrsA
 		lea	12(a4),a4
 		dbra	d7,1$
-9$		movem.l	(sp)+,d2-d7/a2-a6
 		rts
 
 ; "68060, FPU, MMU" into CPUInfoBuf
@@ -1402,7 +1443,7 @@ StrCat		move.b	(a0)+,(a1)+		;a0 -> a1, a1 ends on the 0 byte
 		subq.l	#1,a1
 		rts
 
-; GADGETUP from the CPU page? a0: gadget. d0 = 1 if handled
+; GADGETUP from one of the option boxes (CPU, Miscellaneous or Volumes page)? a0: gadget. d0 = 1 if handled
 CPUGadget	movem.l	d1/a0-a1,-(sp)
 		moveq	#0,d0
 		move.w	gg_GadgetID(a0),d1
@@ -1434,7 +1475,7 @@ GD_MakeAFD4	EQU	935
 GD_FormatADD1	EQU	936		;"Format..." for the device disks
 GD_FormatADD2	EQU	937
 GD_SharedDrawer	EQU	938		;"Synced drawer"
-VOLX_CNT	EQU	9
+VOLX_CNT	EQU	10
 VNG_AFDNAME1	EQU	6		;index in VolumesNGads
 VNG_MAKEAFD1	EQU	2
 
@@ -1507,6 +1548,13 @@ SetVolumesXGads	movem.l	d0-d1/a0-a3/a6,-(sp)
 		sub.l	a2,a2
 		lea	VolXStrTags,a3
 		JSRLIB	GT_SetGadgetAttrsA
+		movem.l	d6-d7/a4-a5,-(sp)	;"Synced drawer is a live disk"
+		lea	CPUOptTab+(CPUPG_OPTS+MISCX_OPTS)*12,a4
+		lea	VolXGadgets+9*4,a5
+		move.l	VolXWnd,d6
+		moveq	#0,d7
+		bsr	SetOptGads
+		movem.l	(sp)+,d6-d7/a4-a5
 1$		movem.l	(sp)+,d0-d1/a0-a3/a6
 		rts
 
@@ -1946,13 +1994,17 @@ VolXNGads	dc.w	113,42,265,14
 		dc.l	0,0
 		dc.w	GD_FormatADD2
 		dc.l	PLACETEXT_IN,0,0
-		dc.w	378,234,135,14		;Right of "Boot from"
+		dc.w	378,231,135,14		;Right of "Boot from"
 		dc.l	0,0			;"Synced drawer", set by PrepVolumesX
 		dc.w	GD_SharedDrawer
 		dc.l	PLACETEXT_LEFT,0,0
+		dc.w	113,247,26,11
+		dc.l	CPUOpt11Txt,0
+		dc.w	GD_CPUOpt0+11
+		dc.l	PLACETEXT_RIGHT,0,0
 
 VolXGTypes	dc.w	STRING_KIND,GENERIC_KIND,BUTTON_KIND,STRING_KIND,GENERIC_KIND,BUTTON_KIND
-		dc.w	BUTTON_KIND,BUTTON_KIND,STRING_KIND
+		dc.w	BUTTON_KIND,BUTTON_KIND,STRING_KIND,CHECKBOX_KIND
 
 VolXGTags	dc.l	GTST_MaxChars,79,TAG_DONE
 		dc.l	TAG_DONE
@@ -1963,6 +2015,7 @@ VolXGTags	dc.l	GTST_MaxChars,79,TAG_DONE
 		dc.l	TAG_DONE
 		dc.l	TAG_DONE
 		dc.l	GTST_MaxChars,79,TAG_DONE
+		dc.l	TAG_DONE
 
 VolXStrTags	dc.l	GTST_String,0,TAG_DONE
 
@@ -1973,7 +2026,7 @@ PageCPU		dc.l	CPUNGads,CPUGTypes,CPUGTags,CPUGadgets,CPUGList,CPUWnd,CPUWidth,CP
 		dc.l	0
 
 CPUWidth	dc.w	440
-CPUHeight	dc.w	170
+CPUHeight	dc.w	142
 
 CPUNGads	dc.w	120,4,300,12
 		dc.l	CPUInfoLabel,0
@@ -1993,15 +2046,25 @@ CPUBOX		MACRO	;y, text, n
 		CPUBOX	98,CPUOpt6Txt,5
 		CPUBOX	112,CPUOpt7Txt,6
 		CPUBOX	126,CPUOpt8Txt,7
-		CPUBOX	140,CPUOpt9Txt,8
-		CPUBOX	154,CPUOpt10Txt,9
-		CPUBOX	168,CPUOpt11Txt,10
+
+; The mouse options, a second gadget list on the Miscellaneous page
+		CNOP	0,4
+PageMiscX	dc.l	MiscXNGads,MiscXGTypes,MiscXGTags,MiscXGadgets,MiscXGList,MiscXWnd,VolXWidth,VolXHeight
+		dc.w	MISCX_CNT,0
+		dc.l	0
+MiscXNGads
+		CPUBOX	118,CPUOpt9Txt,8
+		CPUBOX	135,CPUOpt10Txt,9
+		CPUBOX	152,CPUOpt12Txt,10
+MiscXGTypes	dcb.w	MISCX_CNT,CHECKBOX_KIND
+		CNOP	0,4
+MiscXGTags	dcb.l	MISCX_CNT,TAG_DONE
 
 CPUGTypes	dc.w	TEXT_KIND
-		dcb.w	NUMCPUOPTS,CHECKBOX_KIND
+		dcb.w	CPUPG_OPTS,CHECKBOX_KIND
 
 CPUGTags	dc.l	GTTX_Border,1,TAG_DONE
-		dcb.l	NUMCPUOPTS,TAG_DONE
+		dcb.l	CPUPG_OPTS,TAG_DONE
 
 ; saved option, tooltype/argument variable, needs MMU
 CPUOptTab	dc.l	OptNoCopyBack,NoCopyBack
@@ -2024,6 +2087,8 @@ CPUOptTab	dc.l	OptNoCopyBack,NoCopyBack
 		dc.w	0,0
 		dc.l	OptRMBControl,RMBControl
 		dc.w	0,0
+		dc.l	OptRMBCommand,RMBCommand
+		dc.w	0,0
 		dc.l	OptLiveDrawer,LiveDrawer
 		dc.w	0,0
 
@@ -2042,6 +2107,7 @@ CPUOpt7Txt	dc.b	"Debug mode (DEBUG)",0
 CPUOpt8Txt	dc.b	"Mac chooses the colour depth (DEPTHSWITCH)",0
 CPUOpt9Txt	dc.b	"Right mouse button double-clicks (RMBDOUBLE)",0
 CPUOpt10Txt	dc.b	"Right mouse button is Control (RMBCONTROL)",0
+CPUOpt12Txt	dc.b	"Right mouse button is Command + click (RMBCOMMAND)",0
 CPUOpt11Txt	dc.b	"Synced drawer is a live disk (LIVEDRAWER)",0
 CPU68000Txt	dc.b	"68000",0
 CPU68010Txt	dc.b	"68010",0
@@ -2089,6 +2155,9 @@ CPUGadgets	ds.l	CPU_CNT
 CPUGList	ds.l	1
 CPUWnd		ds.l	1
 CPUInfoBuf	ds.b	64
+MiscXGadgets	ds.l	MISCX_CNT
+MiscXGList	ds.l	1
+MiscXWnd	ds.l	1
 VolXGadgets	ds.l	VOLX_CNT
 VolXGList	ds.l	1
 VolXWnd		ds.l	1

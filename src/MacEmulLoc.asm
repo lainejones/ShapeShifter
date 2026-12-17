@@ -19,6 +19,8 @@ CATCOMP_NUMBERS	= 1
 		XREF	CPUFPUP
 		XREF	CPUMMUP
 		XREF	CPUNGads
+		XREF	MiscXNGads
+		XREF	VolXNGads
 		XREF	CPUNoFPUP
 		XREF	CPUNoMMUP
 		XREF	CPUTabLabelP
@@ -59,9 +61,10 @@ LocTab
 		dc.l	MSG_CPUOPT6_GAD,CPUNGads+6*gng_SIZEOF+gng_GadgetText
 		dc.l	MSG_CPUOPT7_GAD,CPUNGads+7*gng_SIZEOF+gng_GadgetText
 		dc.l	MSG_CPUOPT8_GAD,CPUNGads+8*gng_SIZEOF+gng_GadgetText
-		dc.l	MSG_CPUOPT9_GAD,CPUNGads+9*gng_SIZEOF+gng_GadgetText
-		dc.l	MSG_CPUOPT10_GAD,CPUNGads+10*gng_SIZEOF+gng_GadgetText
-		dc.l	MSG_CPUOPT11_GAD,CPUNGads+11*gng_SIZEOF+gng_GadgetText
+		dc.l	MSG_CPUOPT9_GAD,MiscXNGads+0*gng_SIZEOF+gng_GadgetText
+		dc.l	MSG_CPUOPT10_GAD,MiscXNGads+1*gng_SIZEOF+gng_GadgetText
+		dc.l	MSG_CPUOPT12_GAD,MiscXNGads+2*gng_SIZEOF+gng_GadgetText
+		dc.l	MSG_CPUOPT11_GAD,VolXNGads+9*gng_SIZEOF+gng_GadgetText
 		dc.l	MSG_CPU_FPU,CPUFPUP
 		dc.l	MSG_CPU_NOFPU,CPUNoFPUP
 		dc.l	MSG_CPU_MMU,CPUMMUP

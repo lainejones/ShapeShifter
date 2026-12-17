@@ -71,9 +71,12 @@ Jens Weichert for his ShapeShifter 3.12.
 
 The Mac disk tools (drawer MacDiskTools, optional)
 --------------------------------------------------
-MacBrowse copies files between the Amiga and a Mac disk image (.hfv and
-others); MacMount with L:MacHFS-Handler shows an image as an Amiga
-volume. They work on the image file while ShapeShifter is NOT running.
+MacBrowse copies files between the Amiga and Mac disks: HFS images
+(.hfv and others) read and write; HFS+ images, compressed Disk Copy 6
+images and Mac CDs in the Amiga's CD drive read-only. MacMount with
+L:MacHFS-Handler, or the Mount button in MacBrowse's window, shows a disk
+as an Amiga volume. They work on the image file while ShapeShifter is
+NOT running.
 See MacDiskTools/MacBrowse.readme. They are new as well: mount read-only
 (MacMount HFV0: image RO) or work on a copy until you trust them.
 

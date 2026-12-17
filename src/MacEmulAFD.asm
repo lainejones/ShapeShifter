@@ -18,11 +18,14 @@
 		XDEF	CloseFileDisks
 		XDEF	AFDRefNum
 		XDEF	AFDWaitComplete
+		XDEF	AFDWaitIO
 		XDEF	DrvLog
 		XDEF	DrvLogIdx
 		XDEF	InsertImage
+		XDEF	AFDFreeSlot
 
 		XREF	PrefsNameTab
+		XREF	CtlStateChanged		;MacEmulControl.asm: tell the control window
 		XREF	_ExtFSDrive		;extfs_mac.c: drive number of the live disk, 0 = none
 		XREF	SubtaskSet		;MacEmul.asm
 
@@ -874,8 +877,10 @@ PrimeSync	clr.b	FileTaskAsync
 		EJSRLIB	SetSignal
 		movem.l	(sp)+,d0-d1/a1
 		JSRLIB	Signal
-		move.l	FTReadySet,d0
+1$		move.l	FTReadySet,d0
 		EJSRLIB	Wait
+		tst.b	FileBusy	;Noch ein altes Signal (IODone)?
+		bne	1$
 		move.l	(sp)+,a6
 		move.w	FileError,d0
 		bra	IOReturn
@@ -1291,6 +1296,30 @@ AFDWaitComplete	tst.b	FileBusy
 		movem.l	(sp)+,d0-d1/a0-a1/a6
 WaitDidIt	rts
 
+; Auf das Ende eines synchronen Auftrags warten (aus MacWaitIO), auch wenn der
+; Mac die Interrupts gesperrt hat: ein Programm darf mit SR = $27xx synchron
+; lesen. Reines Pollen von ioResult haelt dann den ganzen Amiga an, denn ohne
+; Interrupts bekommt der FileTask nie die CPU (ein Spiel tat das beim Start). Wait()
+; gibt sie ihm; das SR des Mac-Tasks, also auch die Sperre, bleibt erhalten.
+; FTReadySet kommt zweimal: wenn der Transfer fertig ist und nach IODone.
+; a0: ParamBlock. Aendert keine Register.
+AFDWaitIO	movem.l	d0-d1/a0-a1/a6,-(sp)
+		move.l	_ExecBase(pc),a6
+		move.l	276(a6),d0		;ThisTask: nur der Mac-Task darf schlafen
+		cmp.l	MyTask,d0
+		bne	2$
+1$		move.l	8(sp),a0
+		tst.w	ioResult(a0)
+		ble	2$			;Fertig
+		move.b	FileBusy,d0
+		or.b	FTInIODone,d0
+		beq	2$			;Nichts unterwegs, worauf man warten koennte
+		move.l	FTReadySet,d0
+		EJSRLIB	Wait
+		bra	1$
+2$		movem.l	(sp)+,d0-d1/a0-a1/a6
+		rts
+
 ; Z gesetzt: wir laufen im Mac-Task auf Interrupt-Ebene 0 und duerfen Wait()
 ; rufen. Sonst (IODone aus dem FileTask startet den naechsten Auftrag, oder
 ; ein Mac-Interrupt ruft den Treiber) wuerde Wait() im falschen Task oder in
@@ -1407,12 +1436,28 @@ FTEject		move.w	EjectDrive,d0
 		clr.b	dsDiskInPlace(a2)
 		clr.l	dsDriveSize(a2)
 		move.l	#-1,dsFilePos(a2)
-4$		st.b	EjectDone
+4$		jsr	CtlStateChanged		;A place may have become free
+		st.b	EjectDone
 		move.l	_ExecBase(pc),a6
 		move.l	MyTask,a1
 		move.l	FTReadySet,d0
 		JSRLIB	Signal
 		bra	FTSigLoop
+
+; Is a file disk place empty (an image can be put in)? d0 = 1 yes, 0 no.
+; For the control window; a place without a name in the settings counts too.
+AFDFreeSlot	movem.l	d1/a0,-(sp)
+		lea	DriveStatus1,a0
+		moveq	#NUMAFD-1,d1
+1$		tst.l	dsFileHandle(a0)
+		beq	2$
+		lea	MyDrvSts_SIZEOF(a0),a0
+		dbra	d1,1$
+		moveq	#0,d0
+		bra	3$
+2$		moveq	#1,d0
+3$		movem.l	(sp)+,d1/a0
+		rts
 
 ; Ein Abbild einlegen (aus dem Hilfsprozess, MacEmulPRam.asm): ins erste
 ; leere Laufwerk, dann dem Mac die neue Disk melden.
@@ -1436,6 +1481,7 @@ InsertImage	movem.l	d1-d7/a0-a6,-(sp)
 		move.l	_ExecBase(pc),a6	;Dem Mac die neue Disk melden
 		lea	SuperInserted,a5
 		JSRLIB	Supervisor
+		jsr	CtlStateChanged		;One place fewer free
 		moveq	#0,d0
 9$		movem.l	(sp)+,d1-d7/a0-a6
 		rts
@@ -1559,6 +1605,7 @@ FTIODone	move.w	d0,FileError
 		move.l	FileDCE,a2
 		move.w	FileError,d2
 
+		move.b	FTReqAsync,FTInIODone	;Asynchron: ioResult setzt erst IODone
 		clr.b	FileBusy
 		move.l	MyTask,a1
 		move.l	FTReadySet,d0
@@ -1569,6 +1616,10 @@ FTIODone	move.w	d0,FileError
 
 		lea	FTJumpIODone,a5
 		JSRLIB	Supervisor
+		clr.b	FTInIODone
+		move.l	MyTask,a1		;Fuer AFDWaitIO: ioResult steht jetzt
+		move.l	FTReadySet,d0
+		JSRLIB	Signal
 		bra	FTSigLoop
 
 FTJumpIODone	move.w	d2,d0		;FileError
@@ -1775,6 +1826,7 @@ DrvLogIdx	ds.w	1	;Naechster Eintrag in DrvLog
 DrvLog		ds.b	16*256
 FileBusy	ds.b	1	;#0: Der FileTask hat einen Auftrag in Arbeit
 FTReqAsync	ds.b	1	;FileTaskAsync des laufenden Auftrags
+FTInIODone	ds.b	1	;#0: Auftrag fertig, IODone laeuft noch
 AFDOpened	ds.b	1	;#0: the driver was opened before (the Mac has been restarted)
 
 		END

@@ -1878,7 +1878,7 @@ MacWaitIO	tst.b	EmergShutDown
 
 		cmp.w	#AFDRefNum,ioRefNum(a0)	;AFD?
 		bne	1$
-		JSRSELF	AFDWaitComplete
+		JSRSELF	AFDWaitIO
 		bra	WaitIOLoop
 
 1$		cmp.w	#ADDRefNum,ioRefNum(a0)	;ADD?
@@ -1992,7 +1992,11 @@ RLNotSift	cmp.l	#'lpch',d3
 		bne	2$
 		jsr	([$7f0])
 		bra	PatchLpch31
-2$		tst.b	Has68060
+2$		cmp.w	#16,(a2)
+		bne	4$
+		jsr	([$7f0])
+		bra	PatchDFAC
+4$		tst.b	Has68060
 		beq	3$
 		cmp.w	#63,(a2)
 		bne	3$
@@ -2021,7 +2025,11 @@ RLNotLpch	cmp.l	#'gpch',d3
 		bne	4$
 		jsr	([$7f0])
 		bra	PatchGpch650
-4$
+4$		cmp.w	#666,(a2)
+		bne	5$
+		jsr	([$7f0])
+		bra	PatchDFAC
+5$
 RLNotGpch	cmp.l	#'boot',d3
 		bne	RLNotBoot
 		cmp.w	#2,(a2)
@@ -3254,6 +3262,44 @@ Boot3Patch	move.l	MemSize,d0
 		add.l	MemBase,d0
 		move.l	d0,a1
 		rts
+
+;
+; lpch 16, gpch 666 (7.5 to 8.1): Apple's sound input writes its source to the
+; DFAC chip through _EgretDispatch ($A092). This Mac has no Egret and the trap
+; is unimplemented, so a program that opens the input device "Built-in" stops
+; with error 12 (a game did at its start, for the CD sound). Make the call
+; fail instead, which the code checks:
+;   dc.w $a092 / lea 20(sp),sp / bne.s *+14 / movea.l ([$2b6],$1aa),a0
+; (The trap itself cannot be supplied: boot 3 of 8.0/8.1 takes it out again.)
+;
+PatchDFAC	DPRINTF	"lpch 16/gpch 666 found"
+		move.l	a0,d0
+		beq	1$
+		move.l	(a0),d0
+		beq	1$
+
+		movem.l	d0-d1/a0-a1/a6,-(sp)
+		move.l	a0,-(sp)
+		dc.w	$a025		;GetHandleSize
+		move.l	d0,d1
+		move.l	(sp)+,a0
+		move.l	(a0),a0
+
+2$		cmp.l	#$a0924fef,(a0)
+		bne	3$
+		cmp.l	#$0014660c,4(a0)
+		bne	3$
+		cmp.w	#$2070,8(a0)
+		bne	3$
+		move.w	#$70ff,(a0)		;moveq #-1,d0
+3$		addq.l	#2,a0
+		subq.l	#2,d1
+		bpl	2$
+
+		move.l	_ExecBase,a6
+		JSRLIB	CacheClearU
+		movem.l	(sp)+,d0-d1/a0-a1/a6
+1$		rts
 
 ;
 ; ltlk 0/2: LocalTalk-Speedtest und -Hänger

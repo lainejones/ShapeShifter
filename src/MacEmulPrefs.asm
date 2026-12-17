@@ -31,12 +31,25 @@ CATCOMP_NUMBERS	= 1
 		INCLUDE	"Strings.i"
 
 		XDEF	DoSettings
+		XDEF	SaveThePrefs		;MacEmulMUIGlue.asm
+		XDEF	RequestDID
+		XDEF	DIDPrefsTab1
+		XDEF	DIDPrefsTab2
+		XDEF	CreateEmptyDisk
+		XDEF	DoGetPartName
+		XDEF	PartPrefsTab1
+		XDEF	PartPrefsTab2
+		XDEF	OpenThePrefsAs
+		XDEF	DoAbout
+		XREF	MUISettingsEntry
+		XREF	NoMUI
 		XDEF	TabFuncs
 		XDEF	SetPathField
 		XDEF	LoadConfig
 		XDEF	SaveConfigAs
 		XDEF	ShowConfig,ReadConfig
 		XREF	SetCPUGads
+		XREF	SetMiscXGads
 		XREF	ConfigGadget
 		XDEF	TabLabelGDX
 		XDEF	RequestFile	;(MacEmulSetup)
@@ -183,7 +196,16 @@ DoSettings	move.l	_UtilityBase,a6
 		moveq	#1,d0
 		rts
 
-4$		jsr	OpenTabWindow
+4$		tst.l	NoMUI			;MUI window (src/mui/settings.c) unless NOMUI
+		bne	5$
+		jsr	MUISettingsEntry	;1 Start, 0 Exit, -1 error, -2 no MUI
+		cmp.l	#-2,d0
+		beq	5$
+		move.l	d0,-(sp)
+		jsr	CloseDownScreen
+		move.l	(sp)+,d0
+		rts
+5$		jsr	OpenTabWindow
 		tst.l	d0
 		beq	2$
 		jsr	CloseDownScreen
@@ -2019,6 +2041,8 @@ DGPNFoundDev	move.l	d0,a0			;DeviceNode gefunden
 
 		move.l	de_MaxTransfer(a2),([16,a5]) ;ADDMaxTransfer setzen
 
+		tst.l	VolumesWnd		;(the MUI window shows them itself)
+		beq	DGPNNoGads
 		move.l	_GadToolsBase,a6	;Name-Gadget neu setzen
 		lea	SettingsGadgets,a0
 		move.l	0(a0,d4.w),a0
@@ -2058,7 +2082,7 @@ DGPNFoundDev	move.l	d0,a0			;DeviceNode gefunden
 		move.l	([16,a5]),SetIntTagsVal	;ADDMaxTransfer
 		JSRLIB	GT_SetGadgetAttrsA
 
-		move.l	_DOSBase,a6
+DGPNNoGads	move.l	_DOSBase,a6
 		moveq	#LDF_DEVICES|LDF_READ,d1
 		JSRLIB	UnLockDosList
 
@@ -3090,7 +3114,8 @@ OpenMiscWnd	lea	PageMisc,a0		;Seite an das Tab-Fenster haengen
 		rts
 97$
 
-SetMiscGads	tst.l	MiscWnd
+SetMiscGads	jsr	SetMiscXGads		;the mouse options
+		tst.l	MiscWnd
 		beq	100$
 
 		move.l	_GadToolsBase,a6

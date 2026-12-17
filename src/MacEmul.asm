@@ -123,8 +123,11 @@ CATCOMP_NUMBERS	= 1
 		XDEF	RMBDouble
 		XDEF	OptRMBControl
 		XDEF	RMBControl
+		XDEF	OptRMBCommand
+		XDEF	RMBCommand
 		XDEF	SharedDrawer
 		XDEF	ExtFolderArg		;MacEmulExtFS.asm
+		XDEF	NoMUI			;MacEmulPrefs.asm
 		XDEF	OptLiveDrawer
 		XDEF	LiveDrawer
 		XDEF	_MacToIso		;extfs_mac.c
@@ -668,6 +671,14 @@ FromWB		move.l	_IconBase,a6
 
 14$		move.l	a2,a0
 		move.l	do_ToolTypes(a0),a0
+		lea	RMBCmdToolType,a1
+		JSRLIB	FindToolType
+		tst.l	d0
+		beq	18$
+		move.l	#-1,RMBCommand
+
+18$		move.l	a2,a0
+		move.l	do_ToolTypes(a0),a0
 		lea	LiveToolType,a1
 		JSRLIB	FindToolType
 		tst.l	d0
@@ -675,6 +686,14 @@ FromWB		move.l	_IconBase,a6
 		move.l	#-1,LiveDrawer
 
 15$		move.l	a2,a0
+		move.l	do_ToolTypes(a0),a0
+		lea	NoMUIToolType,a1
+		JSRLIB	FindToolType
+		tst.l	d0
+		beq	16$
+		move.l	#-1,NoMUI
+
+16$		move.l	a2,a0
 		JSRLIB	FreeDiskObject
 
 ; Und erstes Icon als Prefs laden
@@ -1498,6 +1517,7 @@ LoadNoPRam
 		bne	NoMemExit
 
 		JSRSELF	StartPRamSaver		;PRAM auch ohne sauberes Herunterfahren sichern
+		JSRSELF	OpenControlWnd		;Control window on the Workbench (insert an image, quit)
 
 *
 * Subtask für Disk-Handling einrichten
@@ -1927,7 +1947,8 @@ ExitTimer	tst.b	VBLIntInstalled
 		moveq	#5,d0
 		JSRLIB	RemIntServer
 
-ExitVBLInt	JSRSELF	StopPRamSaver
+ExitVBLInt	JSRSELF	CloseControlWnd
+		JSRSELF	StopPRamSaver
 		JSRSELF DeleteDiskTask
 		JSRSELF CloseFileDisks
 		JSRSELF	StopExtFS		;live folder: end the helper process
@@ -2373,6 +2394,7 @@ PowerOff	bsr	ResetVIA
 		move.l	InitialUSP,sp
 
 ; Parameter-Ram speichern
+		JSRSELF	CloseControlWnd
 		JSRSELF	StopPRamSaver
 SavePRam	move.l	_DOSBase,a6
 		move.l	#PRamName,d1
@@ -3014,6 +3036,13 @@ VBLServer	tst.b	ROMProtected
 		bsr	RMBNext
 VBLNoRMB
 
+; RMBCOMMAND: the next step of the click with the Command key
+		move.b	RMBPhase,d0
+		or.b	RMBPress,d0
+		beq	VBLNoRMBCmd
+		bsr	RMBCmdNext
+VBLNoRMBCmd
+
 ; Maus abfragen, wenn Emulator-Fenster und Mac-Mauszeiger aktiv sind
 ; und die direkte Mausabfrage gewählt ist
 		JSRSELF IsEmulActive
@@ -3087,6 +3116,54 @@ RMBNext		subq.b	#1,RMBStep
 		bra	DoMacMouse
 
 **
+** RMBCOMMAND: while the right button is held: Command down, button down; then
+** button up, Command up. Three VBlanks between two steps, so the Mac sees each
+** of them, also when the click was shorter than that
+**
+
+RMBCmdNext	tst.b	InputActive	;the Mac lost the input: let go, the
+		bne	1$		; release may never come
+		clr.b	RMBWant
+1$		tst.b	RMBWait
+		beq	2$
+		subq.b	#1,RMBWait
+		rts
+2$		move.b	RMBPhase,d0
+		beq	3$
+		subq.b	#1,d0
+		beq	4$
+		subq.b	#1,d0
+		beq	5$
+
+		clr.b	RMBPhase	;3: Command up, done
+		move.b	#2,RMBWait
+		move.b	#$b7,d0
+		bra	DoMacKeycode
+
+3$		clr.b	RMBPress	;0: Command down
+		move.b	#1,RMBPhase
+		move.b	#2,RMBWait
+		move.b	#$37,d0
+		bra	DoMacKeycode
+
+4$		move.b	#2,RMBPhase	;1: button down
+		move.b	#2,RMBWait
+		st.b	RMBHeld
+		st.b	MouseIsDown
+		move.w	#$0080,d0
+		bra	DoMacMouse
+
+5$		tst.b	RMBWant		;2: held until the right button is released
+		bne	6$
+		move.b	#3,RMBPhase	;button up
+		move.b	#2,RMBWait
+		clr.b	RMBHeld
+		clr.b	MouseIsDown
+		move.w	#$8080,d0
+		bra	DoMacMouse
+6$		rts
+
+**
 ** Direkte Mausabfrage
 **
 
@@ -3113,6 +3190,8 @@ DoMouse		move.w	$dff00a,d1	;Bewegung
 		or.w	#$0080,d0
 		btst	#6,$bfe001	;Maustaste
 		beq	3$
+		tst.b	RMBHeld		;RMBCOMMAND holds the Mac's button
+		bne	4$
 		or.w	#$8000,d0
 		bra	4$
 
@@ -3362,14 +3441,22 @@ MBMenuDown	tst.l	RMBDouble	;RMBDOUBLE: a double-click of the Mac's one button in
 		bne	DoMouseDone
 		move.b	#12,RMBStep
 		rts
-1$		move.b	#$3a,d0		;Option down
+1$		tst.l	RMBCommand	;RMBCOMMAND: a click with the Command key held (the VBlank
+		beq	2$		; sends it: RMBCmdNext)
+		st.b	RMBWant
+		st.b	RMBPress
+		rts
+2$		move.b	#$3a,d0		;Option down
 		tst.l	RMBControl	;RMBCONTROL: the Control key (contextual menus in Mac OS 8)
 		beq	DoMacKeycode
 		move.b	#$36,d0
 		bra	DoMacKeycode
 
 ; Rechte Taste losgelassen -> Option up
-MBMenuUp	tst.l	RMBDouble
+MBMenuUp	clr.b	RMBWant
+		tst.l	RMBDouble
+		bne	DoMouseDone
+		tst.l	RMBCommand
 		bne	DoMouseDone
 		move.b	#$ba,d0
 		tst.l	RMBControl
@@ -3493,7 +3580,7 @@ ROMName		dc.b	"PROGDIR:ShapeShifter ROM",0
 PRamName	dc.b	"PROGDIR:ShapeShifter PRAM",0
 PrefsDefName	dc.b	"PROGDIR:ShapeShifter Prefs",0
 
-Template	dc.b	"FILE=PREFSFILE,QUICK=QUICKSTART/S,ENFORCER/S,DEBUG/S,NOCOPYBACK/S,720KKLUDGE/S,REMAP8K/S,MACTCPEMUL/S,USKEYMAP/S,NOQDACCEL/S,DEPTHSWITCH/S,RMBDOUBLE/S,RMBCONTROL/S,LIVEDRAWER/S,AMIGAFOLDER/K",0
+Template	dc.b	"FILE=PREFSFILE,QUICK=QUICKSTART/S,ENFORCER/S,DEBUG/S,NOCOPYBACK/S,720KKLUDGE/S,REMAP8K/S,MACTCPEMUL/S,USKEYMAP/S,NOQDACCEL/S,DEPTHSWITCH/S,RMBDOUBLE/S,RMBCONTROL/S,RMBCOMMAND/S,LIVEDRAWER/S,NOMUI/S,AMIGAFOLDER/K",0
 QuickToolType	dc.b	"QUICKSTART",0
 EnforcToolType	dc.b	"ENFORCER",0
 DebugToolType	dc.b	"DEBUG",0
@@ -3505,7 +3592,9 @@ NoQDAccelToolType dc.b	"NOQDACCEL",0
 DepthSwToolType	dc.b	"DEPTHSWITCH",0
 RMBDblToolType	dc.b	"RMBDOUBLE",0
 RMBCtlToolType	dc.b	"RMBCONTROL",0
+RMBCmdToolType	dc.b	"RMBCOMMAND",0
 LiveToolType	dc.b	"LIVEDRAWER",0
+NoMUIToolType	dc.b	"NOMUI",0
 
 VBLName		dc.b	"ShapeShifter VBlank Int",0
 WinIntName	dc.b	"ShapeShifter Window Int",0
@@ -3632,6 +3721,11 @@ TickCount	dc.b	0	;Zähler für Ticks in einer Sekunde
 DontSwitchEmul	dc.b	0	;#0: Haupttask im Supervisormodus nicht switchen
 InputActive	dc.b	0	;#0: Macintosh erhält Input-Events (Tastatur, Maus)
 RMBStep		dc.b	0	;RMBDOUBLE: steps left of the double-click (RMBNext)
+RMBWant		dc.b	0	;RMBCOMMAND: #0: the right button is down
+RMBPress	dc.b	0	;RMBCOMMAND: #0: a press not sent yet
+RMBPhase	dc.b	0	;RMBCOMMAND: the next step (RMBCmdNext)
+RMBWait		dc.b	0	;RMBCOMMAND: VBlanks until then
+RMBHeld		dc.b	0	;RMBCOMMAND: #0: the Mac's button is held down
 MouseIsDown	dc.b	0	;Für nicht-direkte Mausabfrage: Zustand der Maustaste
 EmergShutDown	dc.b	0	;#0: Bei der nächsten Gelegenheit zu PowerOff springen
 ProgSwitch	dc.b	0	;#0: NMI auslösen
@@ -3657,6 +3751,7 @@ StartOptTab	dc.l	NoCopyBack,OptNoCopyBack
 		dc.l	DepthSwitch,OptDepthSwitch
 		dc.l	RMBDouble,OptRMBDouble
 		dc.l	RMBControl,OptRMBControl
+		dc.l	RMBCommand,OptRMBCommand
 		dc.l	LiveDrawer,OptLiveDrawer
 		dc.l	0
 
@@ -3847,8 +3942,10 @@ USKeyMap	ds.l	1
 NoQDAccel	ds.l	1
 DepthSwitch	ds.l	1	;#0: Farbtiefe auf dem Mac waehlbar (DEPTHSWITCH)
 RMBDouble	ds.l	1	;#0: right mouse button = left double-click (RMBDOUBLE)
-RMBControl	ds.l	1	;#0: right mouse button = Control key (RMBCONTROL); RMBDOUBLE goes first
+RMBControl	ds.l	1	;#0: right mouse button = Control key (RMBCONTROL); RMBDOUBLE and RMBCOMMAND go first
+RMBCommand	ds.l	1	;#0: right mouse button = Command + click (RMBCOMMAND); RMBDOUBLE goes first
 LiveDrawer	ds.l	1	;#0: the synced drawer is a live Mac volume (LIVEDRAWER, MacEmulExtFS.asm)
+NoMUI		ds.l	1	;#0: GadTools settings window even with muimaster.library (NOMUI)
 ExtFolderArgPtr	ds.l	1	;AMIGAFOLDER: an AmigaDOS drawer as a live Mac volume, whatever the settings say
 ExtFolderArg	ds.b	256	;its name (last byte stays 0)
 
@@ -4034,6 +4131,7 @@ SharedDrawer	ds.b	80	;Synced drawer: an AmigaDOS drawer the Mac gets as a disk (
 OptRMBDouble	ds.w	1	;#0: RMBDOUBLE
 OptRMBControl	ds.w	1	;#0: RMBCONTROL
 OptLiveDrawer	ds.w	1	;#0: LIVEDRAWER
+OptRMBCommand	ds.w	1	;#0: RMBCOMMAND
 EmulPrefsEnd
 
 		END
