@@ -1,6 +1,6 @@
 # What is new since ShapeShifter 3.11
 
-Version by version: [CHANGELOG.md](../CHANGELOG.md).
+Up to the current version, 3.26. Version by version: [CHANGELOG.md](../CHANGELOG.md).
 
 **Getting started**
 - An installer (Commodore Installer script) and a first-start setup that finds
@@ -37,8 +37,7 @@ Version by version: [CHANGELOG.md](../CHANGELOG.md).
 - MMU refresh, which redraws only what changed, on a 68030 with MMU too (3.23).
 
 **Mouse**
-- The right button can be a double-click or the Control key (3.21), or
-  Command + click (3.27 test).
+- The right button can be a double-click or the Control key (3.21).
 
 **Fixes**
 - Mac OS 8.1 on a 68060 (its second Process Manager was not patched).
@@ -58,6 +57,4 @@ Version by version: [CHANGELOG.md](../CHANGELOG.md).
   PrepareEmul (no longer in the archive). Holding the left mouse button at
   start or reset skips it.
 - The Mac disk tools from the MacBrowse project: `MacBrowse`, `MacMount` and
-  `L:MacHFS-Handler` read and write Mac HFS disk images from the Amiga side,
-  and read HFS+ and compressed Disk Copy 6 images and Mac CDs in the Amiga's
-  CD drive.
+  `L:MacHFS-Handler` read and write Mac HFS disk images from the Amiga side.

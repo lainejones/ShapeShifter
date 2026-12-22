@@ -47,6 +47,10 @@
 
 ## Seen
 
+- In 3.20 to 3.26 the whole Amiga can stop when a Mac program reads from a file
+  disk with the Mac's interrupts switched off, as some games do at their start,
+  and a program that opens the Mac's sound input can end with "error of type 12".
+  Both are fixed for [3.27](next.md), which is not released yet.
 - On an AGA screen whose width is not a multiple of 64 (720 or 800, for one)
   depth switching offers only the depth the screen was opened in: the Mac's
   Monitors control panel lists one entry. MMU refresh works on such screens

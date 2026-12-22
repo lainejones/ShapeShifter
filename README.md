@@ -12,7 +12,8 @@ to him.
 **Current version: 3.26** (December 2026).
 [Download](https://github.com/lainejones/ShapeShifter/releases/latest) |
 [All releases, with test versions](https://github.com/lainejones/ShapeShifter/releases) |
-[What changed](CHANGELOG.md)
+[What changed](CHANGELOG.md) |
+[Coming next](docs/next.md)
 
 ## What you need
 
@@ -73,4 +74,5 @@ More, with the limits of the synced drawer: [docs/known-issues.md](docs/known-is
 
 ISC, see [LICENSE.txt](LICENSE.txt). Copyright (c) 2001 Christian Bauer; the changes since
 the 3.11 source release are by Laine Jones, under the same licence. The live disk (used with
-his permission) and the control window come from Jens Weichert's ShapeShifter 3.12.
+his permission) and the control window planned for 3.27 come from Jens Weichert's
+ShapeShifter 3.12.
